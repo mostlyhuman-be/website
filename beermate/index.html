@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Beer Mate</title>
+<style>
+:root{
+  --bg:#FAF6F0; --panel:#F3ECE2; --card:#FFFFFF; --ink:#2A1A10; --mute:#8A7565; --line:#EADFD2;
+  --brown:#5A2E0E; --orange:#E8730C; --amber:#F2A23A; --tint:#FCEBD6;
+  --grad:linear-gradient(150deg,#4A2409 0%,#A8500E 60%,#E8851A 100%);
+  --shadow:0 6px 22px rgba(74,36,9,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.4}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.app{max-width:540px;margin:0 auto;padding:0 18px 110px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.02em;color:var(--brown)}
+.brand i{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--grad)}
+.me{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:5px 12px 5px 5px;box-shadow:var(--shadow);font-weight:700;font-size:14px}
+.av{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;flex:none}
+h1{font-size:34px;line-height:1.05;letter-spacing:-.03em;margin:14px 0 6px}
+h2{font-size:20px;letter-spacing:-.02em;margin:30px 0 12px}
+.sub{color:var(--mute);margin:0 0 14px}
+.hero{background:var(--grad);color:#fff;border-radius:26px;padding:24px;box-shadow:0 14px 34px rgba(90,46,14,.25);margin-top:10px}
+.hero .eyebrow{display:inline-block;background:rgba(255,255,255,.18);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
+.hero h1{margin:14px 0 8px;font-size:36px}
+.hero p{margin:0;opacity:.92}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.stats div{background:rgba(255,255,255,.14);border-radius:16px;padding:12px}
+.stats b{display:block;font-size:24px;letter-spacing:-.02em}
+.stats span{font-size:12px;opacity:.85}
+.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.panel{background:var(--panel);border-radius:20px;padding:16px}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 14px 10px 10px;box-shadow:var(--shadow);width:100%;text-align:left}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.row .t span{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl{flex:none;display:grid;place-items:center;border-radius:14px;background:var(--panel)}
+.sc{flex:none;text-align:right;min-width:46px}
+.sc b{display:block;font-size:20px;letter-spacing:-.02em;color:var(--brown)}
+.sc span{font-size:11px;color:var(--mute)}
+.sc.mine b{color:var(--orange)}
+.rank{flex:none;width:26px;text-align:center;font-weight:700;color:var(--mute);font-size:14px}
+.pill{display:inline-block;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;background:var(--tint);color:#9A4A08}
+.pill.g{background:var(--panel);color:var(--mute)}
+.pill.d{background:var(--brown);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border-radius:999px;padding:8px 15px;font-size:14px;font-weight:700;background:var(--panel);color:var(--mute)}
+.chip.on{background:var(--brown);color:#fff}
+.btn{display:block;width:100%;background:var(--orange);color:#fff;font-weight:700;border-radius:16px;padding:15px;font-size:16px;text-align:center;box-shadow:0 8px 20px rgba(232,115,12,.28)}
+.btn.s{background:var(--panel);color:var(--brown);box-shadow:none}
+.btn:disabled{opacity:.5}
+.bar{height:8px;border-radius:99px;background:var(--panel);overflow:hidden;flex:1}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--amber)}
+.bar.hi i{background:var(--orange)}
+.rr{display:flex;align-items:center;gap:10px;padding:7px 0}
+.rr .n{width:74px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr .v{width:34px;text-align:right;font-weight:700;font-size:14px}
+.rr.hi .n{font-weight:700;color:var(--orange)}
+.fam{padding:14px 0}
+.fam + .fam{box-shadow:0 -1px 0 var(--line)}
+.fam .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.fam .h b{font-size:16px}
+.fam .h span{font-size:13px;color:var(--mute);white-space:nowrap}
+.fam p{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.dv{display:flex;align-items:center;gap:10px;padding:8px 0}
+.dv .n{width:64px;font-size:14px;font-weight:700}
+.dv .tr{flex:1;height:10px;border-radius:99px;background:var(--panel);position:relative}
+.dv .tr i{position:absolute;top:0;bottom:0;border-radius:99px}
+.dv .tr u{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--line)}
+.dv .w{width:92px;text-align:right;font-size:12px;color:var(--mute)}
+.dots{display:flex;gap:4px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--panel)}
+.dots i.on{background:var(--amber)}
+.axg{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.axg div{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.note{font-size:13px;color:var(--mute);background:var(--panel);border-radius:14px;padding:10px 14px;margin-top:12px}
+.note.w{background:var(--tint);color:#8A4208}
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);box-shadow:0 -6px 24px rgba(74,36,9,.08);z-index:20}
+.nav div{max-width:540px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 8px 12px}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--mute);padding:6px 0;border-radius:14px}
+.nav button.on{color:var(--orange)}
+.nav svg{width:24px;height:24px}
+.ov{position:fixed;inset:0;background:rgba(42,26,16,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:540px;max-height:92vh;overflow-y:auto;border-radius:28px 28px 0 0;padding:22px 20px 34px;position:relative}
+.x{position:absolute;right:16px;top:16px;width:36px;height:36px;border-radius:50%;background:var(--panel);font-size:18px;font-weight:700;color:var(--brown)}
+.bh{display:flex;gap:16px;align-items:center;padding-right:40px}
+.bh h1{font-size:26px;margin:0 0 4px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.who{background:var(--card);border-radius:18px;padding:14px 6px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.who small{font-weight:400;font-size:11px;color:var(--mute)}
+label{display:block;font-size:13px;font-weight:700;margin:16px 0 6px}
+input[type=text],select,textarea{width:100%;border:0;background:var(--card);border-radius:14px;padding:13px 14px;box-shadow:var(--shadow);outline:none}
+input[type=range]{width:100%;accent-color:var(--orange)}
+.big{font-size:44px;font-weight:700;letter-spacing:-.03em;color:var(--orange);text-align:center;margin:4px 0}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--brown);color:#fff;border-radius:16px;padding:12px 18px;font-size:14px;z-index:60;max-width:90%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.mini b{display:block;font-size:26px;letter-spacing:-.02em;color:var(--brown)}
+.mini span{font-size:12px;color:var(--mute)}
+a{color:var(--orange);font-weight:700;text-decoration:none}
+.empty{color:var(--mute);font-size:14px;padding:6px 2px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="nav" id="nav"></nav>
+<div id="ov"></div>
+<div id="toast"></div>
+<script>
+const D={"people":["Lars","Saar","Max","Lotje","Laurens","Silke","Imke","Lore","Marilyne","Pommie","Wim","Ster","Jente"],"events":[{"id":"2024","label":"Beer Night 2024"},{"id":"2025","label":"Beer Night 2025"},{"id":"2026","label":"Beer Night 2026"}],"beers":[{"id":"kwak","name":"Pauwel Kwak","brew":"Brouwerij Bosteels","place":"Buggenhout","style":"Sterk amberbier","abv":8.4,"fam":"AMB","ax":[4,2,0,2,2,4],"c":"#C4661A","glass":"tulp","desc":"Amberkleurig en zacht. Karamel, nougat en rijpe banaan, met een zoete, warme afdronk. Bekend van het koetsiersglas.","q":null,"trap":0,"ev":["2024"]},{"id":"gewoon","name":"Gewoon Bier","brew":"Vossen met de Meynen","place":"Mechelen","style":"Blond","abv":7.0,"fam":"BLO","ax":[2,2,0,2,2,2],"c":"#F0B429","glass":"pint","desc":"Mechels blond zonder toevoegingen of speciale brouwprocessen. Recht voor de raap: mout, hop en gist, met een zachte bitterheid.","q":null,"trap":0,"ev":["2024"]},{"id":"liefmans","name":"Liefmans Framboise","brew":"Brouwerij Liefmans","place":"Oudenaarde","style":"Fruitbier, framboos","abv":null,"fam":"FRU","ax":[4,0,2,5,0,1],"c":"#A8243A","glass":"fluit","desc":"Roodbruin basisbier met framboos. Zoet en sappig fruit, gedragen door het frisse zuurtje dat typisch is voor Liefmans.","q":"Exacte variant niet zeker.","trap":0,"ev":["2024"]},{"id":"gueuzelambic","name":"Gueuze Lambic","brew":null,"place":"Pajottenland","style":"Geuze","abv":null,"fam":"ZUR","ax":[2,1,3,2,0,1],"c":"#E9A21B","glass":"fluit","desc":"Geuze op basis van lambiek. Fris zuur met appel en citrus. Vermoedelijk een toegankelijke, licht gezoete geuze.","q":"Merk onbekend.","trap":0,"ev":["2024"]},{"id":"tripeldanvers","name":"Tripel d'Anvers","brew":"Brouwerij De Koninck","place":"Antwerpen","style":"Tripel","abv":8.0,"fam":"TRI","ax":[3,2,0,3,3,2],"c":"#E9A21B","glass":"kelk","desc":"Goudblonde Antwerpse tripel. Rijp geel fruit, een kruidige gisttoets en een zachte, licht zoete body.","q":null,"trap":0,"ev":["2024"]},{"id":"lupulus","name":"Lupulus Blonde","brew":"Brasserie Lupulus","place":"Gouvy","style":"Sterk blond, tripel","abv":8.5,"fam":"TRI","ax":[2,3,0,3,3,2],"c":"#F0B429","glass":"tulp","desc":"Ardense blonde tripel met extra hop. Citrus en kruiden in de neus, droog en bitter in de afdronk.","q":"Blonde verondersteld.","trap":0,"ev":["2024"]},{"id":"delta","name":"Delta IPA","brew":"Brussels Beer Project","place":"Brussel","style":"Belgische IPA","abv":6.0,"fam":"HOP","ax":[1,4,0,4,1,1],"c":"#F0B429","glass":"pint","desc":"Het eerste bier van Brussels Beer Project. Exotisch fruit en lychee uit de hop, op een droge Belgische gistbasis met stevige bitterheid.","q":null,"trap":0,"ev":["2024"]},{"id":"neighbour","name":"Kiss My Neighbour('s Wife)","brew":"Brouwerij The Musketeers","place":"Sint-Gillis-Waas","style":"Juicy IPA","abv":6.2,"fam":"HOP","ax":[2,2,2,5,0,1],"c":"#F2C55C","glass":"pint","desc":"Troebel blonde IPA uit de Bucket List reeks. Heel fruitig met mango en ananas, zacht van body en met een licht, fris zuurtje van een nacht verzuren in de brouwketel.","q":null,"trap":0,"ev":["2024"]},{"id":"stonecrush","name":"Stone Crush","brew":"Brussels Beer Project","place":"Brussel","style":"New England IPA","abv":6.0,"fam":"HOP","ax":[2,3,0,5,0,1],"c":"#F2C55C","glass":"pint","desc":"Troebele, sappige IPA. Veel steenfruit en tropisch fruit, zacht mondgevoel en weinig scherpe bitterheid.","q":null,"trap":0,"ev":["2024"]},{"id":"boonoudegeuze","name":"Boon Oude Geuze","brew":"Brouwerij Boon","place":"Lembeek","style":"Oude geuze","abv":7.0,"fam":"ZUR","ax":[0,1,5,2,1,0],"c":"#E9A21B","glass":"fluit","desc":"Blend van jonge en oude lambiek, gerijpt op eiken foeders en hergist op fles. Droog en zuur, met pompelmoes, groene appel en een aardse toets.","q":null,"trap":0,"ev":["2024"]},{"id":"papegaei","name":"Papegaei","brew":"Brouwerij Verstraete","place":"Diksmuide","style":"Sterk blond","abv":8.0,"fam":"TRI","ax":[2,3,0,3,3,2],"c":"#F0B429","glass":"tulp","desc":"Krachtig blond uit de Westhoek. Fruitige gist, bloemige hop en een droge, bittere afdronk.","q":null,"trap":0,"ev":["2024"]},{"id":"seef","name":"Seefbier","brew":"Antwerpse Brouw Compagnie","place":"Antwerpen","style":"Blond, historisch Antwerps","abv":6.5,"fam":"BLO","ax":[2,2,1,2,2,2],"c":"#F2C55C","glass":"pint","desc":"Heruitgave van het oude Antwerpse volksbier, met tarwe, haver en boekweit. Licht troebel, romig, zacht fruitig en fris.","q":null,"trap":0,"ev":["2024","2025"]},{"id":"goudencarolus","name":"Gouden Carolus Classic","brew":"Brouwerij Het Anker","place":"Mechelen","style":"Sterk donker","abv":8.5,"fam":"ZWA","ax":[4,1,0,3,3,5],"c":"#4A2412","glass":"kelk","desc":"Robijnrood Mechels keizersbier. Karamel, rozijn en gebrande mout, warm en zoet met een kruidige toets.","q":"Classic verondersteld, kan ook de Tripel zijn.","trap":0,"ev":["2024"]},{"id":"sintbernardus","name":"St. Bernardus Abt 12","brew":"Brouwerij St. Bernardus","place":"Watou","style":"Quadrupel","abv":10.0,"fam":"ZWA","ax":[4,2,0,4,3,5],"c":"#4A2412","glass":"kelk","desc":"Donkere abdijquadrupel. Gedroogd fruit, donkere chocolade en zoethout. Vol, rond en warm.","q":"Abt 12 verondersteld.","trap":0,"ev":["2024"]},{"id":"grimbergenbrut","name":"Grimbergen Brut","brew":"Alken-Maes","place":"Alken","style":"Brut, sterk blond","abv":8.0,"fam":"TRI","ax":[2,2,1,3,2,1],"c":"#F4D675","glass":"fluit","desc":"Sprankelend blond in brutstijl. Fijne bubbels, wit fruit en een droge, frisse afdronk.","q":"Exacte variant niet zeker.","trap":0,"ev":["2025"]},{"id":"markies","name":"Koperen Markies Brut","brew":"Brouwerij De Koperen Markies","place":"Asse","style":"Brut, sterk blond","abv":null,"fam":"TRI","ax":[2,2,1,3,2,1],"c":"#F4D675","glass":"fluit","desc":"Blond bier in brutstijl. Sprankelend en droog, met wit fruit en een lichte kruidigheid.","q":null,"trap":0,"ev":["2025"]},{"id":"tarot","name":"Lindemans Tarot d'Or","brew":"Brouwerij Lindemans","place":"Vlezenbeek","style":"Sterk fruitbier","abv":8.0,"fam":"FRU","ax":[4,0,2,5,0,1],"c":"#F4D675","glass":"fluit","desc":"Blend van lambiek en sterk blond bier met mango, limoen en meloen. Tropisch, sappig en zoetzuur.","q":"Tarot d'Or verondersteld, niet Tarot Noir.","trap":0,"ev":["2025"]},{"id":"pecheresse","name":"Lindemans Pecheresse","brew":"Brouwerij Lindemans","place":"Vlezenbeek","style":"Fruitlambiek, perzik","abv":2.5,"fam":"FRU","ax":[5,0,2,5,0,0],"c":"#F5A65B","glass":"fluit","desc":"Lichte lambiek met perzik. Zoet en heel fruitig, met net genoeg zuur om fris te blijven.","q":null,"trap":0,"ev":["2025"]},{"id":"martha","name":"Martha Guilty Rouge","brew":"The Brew Society","place":"Kortrijk","style":"Sterk fruitbier","abv":8.0,"fam":"FRU","ax":[4,1,1,5,0,2],"c":"#A8243A","glass":"tulp","desc":"Sterk roodfruitbier. Kers en rode bessen, zoet en rond, verrassend licht drinkbaar voor 8%.","q":null,"trap":0,"ev":["2025"]},{"id":"lambicblanche","name":"Timmermans Blanche Lambicus","brew":"Brouwerij Timmermans","place":"Itterbeek","style":"Witbier op lambiek","abv":4.5,"fam":"ZUR","ax":[3,0,2,3,2,1],"c":"#F4D675","glass":"pint","desc":"Kruising van witbier en lambiek. Koriander en sinaasschil, zacht zuur en een zoetige, frisse afdronk.","q":null,"trap":0,"ev":["2025"]},{"id":"lindemansgeuze","name":"Lindemans Oude Gueuze Cuvée René","brew":"Brouwerij Lindemans","place":"Vlezenbeek","style":"Oude geuze","abv":null,"fam":"ZUR","ax":[0,1,5,2,1,0],"c":"#E9A21B","glass":"fluit","desc":"Traditionele oude geuze van Lindemans, ongezoet en hergist op fles. Scherp en droog zuur, met citroen, rabarber en een funky toets.","q":"Cuvée René verondersteld, kan ook de gewone Lindemans Gueuze zijn.","trap":0,"ev":["2025"]},{"id":"roseflower","name":"Rose Flower Lambiek","brew":"Oud Beersel","place":"Beersel","style":"Lambiek met rozenblaadjes","abv":7.0,"fam":"ZUR","ax":[0,1,4,2,2,0],"c":"#E07A93","glass":"fluit","desc":"Op foeder gerijpte lambiek waarin rozenblaadjes hebben getrokken. Lichtroze, bloemig, droog en fris zuur met fijne bubbels.","q":null,"trap":0,"ev":["2025"]},{"id":"goldentricky","name":"Golden Tricky","brew":"Brouwerij 't Verzet","place":"Anzegem","style":"IPA","abv":7.5,"fam":"HOP","ax":[2,4,0,3,1,2],"c":"#E9A21B","glass":"pint","desc":"Single hop IPA met Australische Ella hop. Bloemig en fruitig, met een stevige, lang aanhoudende bitterheid.","q":null,"trap":0,"ev":["2025"]},{"id":"dirtytalk","name":"Dirty Talk","brew":"Brouwerij The Musketeers","place":"Sint-Gillis-Waas","style":"Misty IPA","abv":6.5,"fam":"HOP","ax":[1,3,0,5,0,1],"c":"#F2C55C","glass":"pint","desc":"Troebele IPA, gemaakt met chef Nick Bril van The Jane. Intens fruitig, sappig en zacht bitter.","q":null,"trap":0,"ev":["2025"]},{"id":"jambedebois","name":"Jambe-de-Bois","brew":"Brasserie de la Senne","place":"Brussel","style":"Tripel","abv":8.0,"fam":"TRI","ax":[2,4,0,3,3,2],"c":"#E9A21B","glass":"tulp","desc":"Brusselse tripel met meer hop dan gebruikelijk. Rijpe banaan en kruiden, daarna droog en uitgesproken bitter.","q":null,"trap":0,"ev":["2025"]},{"id":"magma","name":"Troubadour Magma","brew":"Brouwerij The Musketeers","place":"Sint-Gillis-Waas","style":"Tripel IPA","abv":9.0,"fam":"HOP","ax":[3,4,0,4,2,3],"c":"#C4661A","glass":"tulp","desc":"Kruising van tripel en IPA. Citrus en tropisch fruit uit de hop, moutige body en een lange bittere afdronk.","q":null,"trap":0,"ev":["2025"]},{"id":"fourchette","name":"Fourchette","brew":"Brouwerij Van Steenberge","place":"Evergem","style":"Gastronomisch blond","abv":7.5,"fam":"TRI","ax":[2,2,1,3,4,1],"c":"#F4D675","glass":"tulp","desc":"Ontwikkeld met Belgische chefs als tafelbier. Mengt tripel en witbier: citrus, koriander en een droge, frisse afdronk.","q":null,"trap":0,"ev":["2025"]},{"id":"paixdieu","name":"Paix Dieu","brew":"Brasserie Caulier","place":"Péruwelz","style":"Abdijtripel","abv":10.0,"fam":"TRI","ax":[4,2,0,3,3,3],"c":"#E9A21B","glass":"kelk","desc":"Alleen bij volle maan gebrouwen. Vol en zacht, met rijp fruit, kruidige gist en een warme, zoete afdronk.","q":null,"trap":0,"ev":["2025"]},{"id":"orval","name":"Orval","brew":"Brasserie d'Orval","place":"Villers-devant-Orval","style":"Trappist, amber","abv":6.2,"fam":"AMB","ax":[1,4,2,2,3,2],"c":"#C4661A","glass":"kelk","desc":"Buitenbeentje onder de trappisten. Droog gehopt en nagerijpt met wilde gist: bitter, kruidig, licht zuur en erg droog.","q":null,"trap":1,"ev":["2025"]},{"id":"stillenacht","name":"Stille Nacht","brew":"De Dolle Brouwers","place":"Esen","style":"Winterbier","abv":12.0,"fam":"ZWA","ax":[5,3,1,4,2,4],"c":"#C4661A","glass":"kelk","desc":"Prestigieus kerstbier dat urenlang kookt, met bleke mout en witte kandijsuiker. Heel zoet en vol, met Nugget hop en een licht zuurtje als tegenwicht. Rijpt goed op fles.","q":null,"trap":0,"ev":["2025"]},{"id":"straffehendrik","name":"Straffe Hendrik Tripel","brew":"Brouwerij De Halve Maan","place":"Brugge","style":"Tripel","abv":9.0,"fam":"TRI","ax":[3,3,0,2,3,3],"c":"#E9A21B","glass":"kelk","desc":"Brugse tripel met zes moutsoorten. Moutig en kruidig, met een stevige bitterheid in de afdronk.","q":"Tripel verondersteld, kan ook de Quadrupel zijn.","trap":0,"ev":["2025"]},{"id":"boerenerf","name":"Boerenerf Oude Geuze 1871","brew":"Boerenerf","place":"Huizingen","style":"Oude geuze","abv":6.75,"fam":"ZUR","ax":[0,1,5,2,1,0],"c":"#E9A21B","glass":"fluit","desc":"Oude geuze van lambieken die volledig rijpten in de oude schuur van de hoeve, gebouwd in 1871. Levendig en droog, met groene appel en onrijpe peer.","q":null,"trap":0,"ev":["2026"]},{"id":"rubus","name":"Kasteel Rubus","brew":"Kasteel Brouwerij Vanhonsebrouck","place":"Izegem","style":"Sterk fruitbier, framboos","abv":7.0,"fam":"FRU","ax":[5,0,1,5,0,1],"c":"#A8243A","glass":"tulp","desc":"Sterk blond bier met framboos. Heel fruitig en zoet, met een zacht zuurtje op het einde.","q":null,"trap":0,"ev":["2026"]},{"id":"affligem00","name":"Affligem Blond 0.0","brew":"Brouwerij Affligem","place":"Opwijk","style":"Alcoholvrij abdijblond","abv":0.0,"fam":"NA","ax":[3,1,0,2,2,2],"c":"#F0B429","glass":"kelk","desc":"Alcoholvrije versie van het abdijblond. Zacht moutig en fruitig, wat zoeter en lichter van body.","q":null,"trap":0,"ev":["2026"]},{"id":"imperialblond","name":"Duvel Imperial Blond","brew":"Duvel Moortgat","place":"Breendonk","style":"Sterk blond","abv":10.0,"fam":"TRI","ax":[3,3,0,3,3,3],"c":"#E9A21B","glass":"tulp","desc":"Zwaardere broer van Duvel, een tint donkerder. Gul, rond en robuust, met 10% die door de mout wordt afgerond.","q":null,"trap":0,"ev":["2026"]},{"id":"bloesem","name":"Bloesem Blond","brew":"Gebrouwen door Vrouwen","place":"Amsterdam","style":"Blond met vlierbloesem","abv":6.2,"fam":"BLO","ax":[3,1,0,3,2,1],"c":"#F4D675","glass":"pint","desc":"Blond bier met vlierbloesem. Bloemig aroma, weinig bitter en een frisse afdronk.","q":null,"trap":0,"ev":["2026"]},{"id":"epos","name":"La Trappe Epos 0.0","brew":"Bierbrouwerij De Koningshoeven","place":"Berkel-Enschot","style":"Alcoholvrije trappist","abv":0.0,"fam":"NA","ax":[2,2,0,2,2,1],"c":"#F4D675","glass":"kelk","desc":"Troebel, lichtblond en alcoholvrij trappistenbier. Fruitig en kruidig, met een aangename bitterheid.","q":null,"trap":1,"ev":["2026"]},{"id":"kwaremont00","name":"Kwaremont 0,3","brew":"Brouwerij De Brabandere","place":"Bavikhove","style":"Alcoholarm blond","abv":0.3,"fam":"NA","ax":[2,2,0,2,1,2],"c":"#F0B429","glass":"pint","desc":"Alcoholarme versie van het koersbier. Moutig blond met een frisse, licht bittere afdronk.","q":"Als 0.0 genoteerd in de Excel.","trap":0,"ev":["2026"]}],"ratings":[["2024","kwak","Lore",6.5],["2024","gewoon","Lore",7.0],["2024","liefmans","Lore",4.0],["2024","gueuzelambic","Lore",6.0],["2024","tripeldanvers","Lore",7.0],["2024","lupulus","Lore",7.2],["2024","delta","Lore",6.3],["2024","neighbour","Lore",6.2],["2024","stonecrush","Lore",2.0],["2024","boonoudegeuze","Lore",6.2],["2024","papegaei","Lore",7.4],["2024","seef","Lore",6.0],["2024","goudencarolus","Lore",8.3],["2024","sintbernardus","Lore",8.6],["2024","kwak","Max",6.5],["2024","gewoon","Max",5.5],["2024","liefmans","Max",6.0],["2024","gueuzelambic","Max",8.0],["2024","tripeldanvers","Max",9.0],["2024","lupulus","Max",5.5],["2024","delta","Max",6.0],["2024","neighbour","Max",7.0],["2024","stonecrush","Max",4.5],["2024","boonoudegeuze","Max",4.0],["2024","papegaei","Max",7.6],["2024","seef","Max",7.0],["2024","goudencarolus","Max",6.0],["2024","sintbernardus","Max",8.0],["2024","kwak","Lotje",6.0],["2024","gewoon","Lotje",7.5],["2024","liefmans","Lotje",5.5],["2024","gueuzelambic","Lotje",5.0],["2024","tripeldanvers","Lotje",10.0],["2024","lupulus","Lotje",7.0],["2024","delta","Lotje",5.0],["2024","neighbour","Lotje",5.0],["2024","stonecrush","Lotje",4.0],["2024","boonoudegeuze","Lotje",3.0],["2024","papegaei","Lotje",6.5],["2024","seef","Lotje",7.0],["2024","goudencarolus","Lotje",5.0],["2024","sintbernardus","Lotje",6.0],["2024","kwak","Laurens",8.0],["2024","gewoon","Laurens",6.0],["2024","liefmans","Laurens",7.0],["2024","gueuzelambic","Laurens",8.0],["2024","tripeldanvers","Laurens",8.5],["2024","lupulus","Laurens",7.5],["2024","delta","Laurens",4.0],["2024","neighbour","Laurens",7.0],["2024","stonecrush","Laurens",2.0],["2024","boonoudegeuze","Laurens",4.0],["2024","papegaei","Laurens",8.5],["2024","seef","Laurens",8.0],["2024","goudencarolus","Laurens",7.5],["2024","sintbernardus","Laurens",9.0],["2024","kwak","Imke",6.0],["2024","gewoon","Imke",5.0],["2024","liefmans","Imke",9.0],["2024","gueuzelambic","Imke",4.0],["2024","tripeldanvers","Imke",8.0],["2024","lupulus","Imke",6.0],["2024","delta","Imke",6.0],["2024","neighbour","Imke",7.0],["2024","stonecrush","Imke",3.0],["2024","boonoudegeuze","Imke",0.0],["2024","papegaei","Imke",5.0],["2024","seef","Imke",8.0],["2024","goudencarolus","Imke",6.0],["2024","sintbernardus","Imke",8.0],["2024","kwak","Saar",7.0],["2024","gewoon","Saar",5.0],["2024","liefmans","Saar",8.0],["2024","gueuzelambic","Saar",7.0],["2024","tripeldanvers","Saar",3.0],["2024","lupulus","Saar",6.0],["2024","delta","Saar",5.0],["2024","neighbour","Saar",6.5],["2024","stonecrush","Saar",3.4],["2024","boonoudegeuze","Saar",2.0],["2024","papegaei","Saar",6.1],["2024","seef","Saar",6.5],["2024","goudencarolus","Saar",9.0],["2024","sintbernardus","Saar",8.8],["2024","kwak","Silke",7.0],["2024","gewoon","Silke",7.5],["2024","liefmans","Silke",6.8],["2024","gueuzelambic","Silke",7.3],["2024","tripeldanvers","Silke",6.8],["2024","lupulus","Silke",5.0],["2024","delta","Silke",5.8],["2024","neighbour","Silke",7.0],["2024","stonecrush","Silke",3.0],["2024","boonoudegeuze","Silke",1.0],["2024","papegaei","Silke",7.2],["2024","seef","Silke",7.6],["2024","goudencarolus","Silke",5.0],["2024","sintbernardus","Silke",7.25],["2024","kwak","Lars",6.5],["2024","gewoon","Lars",8.0],["2024","liefmans","Lars",7.0],["2024","gueuzelambic","Lars",8.5],["2024","tripeldanvers","Lars",7.6],["2024","lupulus","Lars",6.8],["2024","delta","Lars",7.8],["2024","neighbour","Lars",8.0],["2024","stonecrush","Lars",5.0],["2024","boonoudegeuze","Lars",8.3],["2024","papegaei","Lars",7.9],["2024","seef","Lars",8.2],["2024","goudencarolus","Lars",6.9],["2024","sintbernardus","Lars",7.6],["2025","grimbergenbrut","Marilyne",3.0],["2025","markies","Marilyne",6.0],["2025","tarot","Marilyne",8.7],["2025","pecheresse","Marilyne",6.0],["2025","martha","Marilyne",6.4],["2025","lambicblanche","Marilyne",8.1],["2025","lindemansgeuze","Marilyne",4.4],["2025","roseflower","Marilyne",4.4],["2025","goldentricky","Marilyne",7.8],["2025","dirtytalk","Marilyne",7.4],["2025","jambedebois","Marilyne",5.0],["2025","magma","Marilyne",7.5],["2025","fourchette","Marilyne",7.7],["2025","paixdieu","Marilyne",8.5],["2025","orval","Marilyne",6.8],["2025","seef","Marilyne",9.0],["2025","stillenacht","Marilyne",7.8],["2025","straffehendrik","Marilyne",7.5],["2025","grimbergenbrut","Max",4.5],["2025","markies","Max",5.0],["2025","tarot","Max",8.5],["2025","pecheresse","Max",5.0],["2025","martha","Max",5.5],["2025","lambicblanche","Max",7.5],["2025","lindemansgeuze","Max",5.0],["2025","roseflower","Max",6.0],["2025","goldentricky","Max",7.5],["2025","dirtytalk","Max",7.5],["2025","jambedebois","Max",7.0],["2025","magma","Max",6.5],["2025","fourchette","Max",8.5],["2025","paixdieu","Max",9.0],["2025","orval","Max",8.0],["2025","seef","Max",8.5],["2025","stillenacht","Max",8.0],["2025","straffehendrik","Max",8.0],["2025","grimbergenbrut","Laurens",7.0],["2025","markies","Laurens",7.0],["2025","tarot","Laurens",6.5],["2025","pecheresse","Laurens",6.5],["2025","martha","Laurens",4.5],["2025","lambicblanche","Laurens",7.5],["2025","lindemansgeuze","Laurens",8.0],["2025","roseflower","Laurens",7.0],["2025","goldentricky","Laurens",8.0],["2025","dirtytalk","Laurens",7.0],["2025","jambedebois","Laurens",6.0],["2025","magma","Laurens",9.0],["2025","fourchette","Laurens",9.5],["2025","paixdieu","Laurens",9.5],["2025","orval","Laurens",9.0],["2025","seef","Laurens",8.0],["2025","stillenacht","Laurens",8.5],["2025","straffehendrik","Laurens",7.0],["2025","grimbergenbrut","Ster",5.0],["2025","markies","Ster",4.0],["2025","tarot","Ster",7.5],["2025","pecheresse","Ster",8.0],["2025","martha","Ster",7.0],["2025","lambicblanche","Ster",8.0],["2025","lindemansgeuze","Ster",7.0],["2025","roseflower","Ster",4.0],["2025","goldentricky","Ster",5.0],["2025","dirtytalk","Ster",4.3],["2025","jambedebois","Ster",3.5],["2025","magma","Ster",5.0],["2025","fourchette","Ster",7.5],["2025","paixdieu","Ster",9.0],["2025","orval","Ster",5.0],["2025","seef","Ster",7.0],["2025","stillenacht","Ster",6.0],["2025","straffehendrik","Ster",5.0],["2025","grimbergenbrut","Lotje",6.0],["2025","markies","Lotje",4.7],["2025","tarot","Lotje",6.0],["2025","pecheresse","Lotje",3.0],["2025","martha","Lotje",5.0],["2025","lambicblanche","Lotje",4.0],["2025","lindemansgeuze","Lotje",4.0],["2025","roseflower","Lotje",4.0],["2025","goldentricky","Lotje",6.0],["2025","dirtytalk","Lotje",6.0],["2025","jambedebois","Lotje",7.0],["2025","magma","Lotje",10.0],["2025","fourchette","Lotje",6.8],["2025","paixdieu","Lotje",6.0],["2025","orval","Lotje",7.0],["2025","seef","Lotje",6.3],["2025","stillenacht","Lotje",7.0],["2025","straffehendrik","Lotje",6.0],["2025","grimbergenbrut","Saar",5.0],["2025","markies","Saar",2.3],["2025","tarot","Saar",8.9],["2025","pecheresse","Saar",5.1],["2025","martha","Saar",9.0],["2025","lambicblanche","Saar",8.2],["2025","lindemansgeuze","Saar",0.5],["2025","roseflower","Saar",5.1],["2025","goldentricky","Saar",5.5],["2025","dirtytalk","Saar",5.5],["2025","jambedebois","Saar",5.0],["2025","magma","Saar",6.2],["2025","fourchette","Saar",6.1],["2025","paixdieu","Saar",6.0],["2025","orval","Saar",6.7],["2025","seef","Saar",3.1],["2025","stillenacht","Saar",7.1],["2025","straffehendrik","Saar",4.1],["2025","grimbergenbrut","Pommie",7.2],["2025","markies","Pommie",6.4],["2025","tarot","Pommie",6.7],["2025","martha","Pommie",8.1],["2025","lambicblanche","Pommie",6.6],["2025","lindemansgeuze","Pommie",4.1],["2025","roseflower","Pommie",5.9],["2025","goldentricky","Pommie",8.3],["2025","dirtytalk","Pommie",8.2],["2025","jambedebois","Pommie",7.8],["2025","magma","Pommie",7.9],["2025","fourchette","Pommie",8.9],["2025","paixdieu","Pommie",8.5],["2025","orval","Pommie",8.1],["2025","seef","Pommie",4.6],["2025","stillenacht","Pommie",7.8],["2025","straffehendrik","Pommie",5.8],["2025","grimbergenbrut","Lore",7.2],["2025","markies","Lore",5.8],["2025","tarot","Lore",5.4],["2025","pecheresse","Lore",2.7],["2025","martha","Lore",6.8],["2025","lambicblanche","Lore",8.0],["2025","lindemansgeuze","Lore",7.9],["2025","roseflower","Lore",8.7],["2025","goldentricky","Lore",8.8],["2025","dirtytalk","Lore",9.0],["2025","jambedebois","Lore",7.8],["2025","magma","Lore",8.7],["2025","fourchette","Lore",9.99],["2025","paixdieu","Lore",10.0],["2025","orval","Lore",9.0],["2025","seef","Lore",6.9],["2025","stillenacht","Lore",8.1],["2025","straffehendrik","Lore",10.0],["2025","grimbergenbrut","Wim",7.0],["2025","markies","Wim",7.5],["2025","tarot","Wim",3.0],["2025","pecheresse","Wim",0.0],["2025","martha","Wim",6.5],["2025","lambicblanche","Wim",8.0],["2025","lindemansgeuze","Wim",7.5],["2025","roseflower","Wim",6.5],["2025","goldentricky","Wim",9.0],["2025","dirtytalk","Wim",8.0],["2025","jambedebois","Wim",6.5],["2025","magma","Wim",8.0],["2025","grimbergenbrut","Silke",7.0],["2025","markies","Silke",6.8],["2025","tarot","Silke",8.3],["2025","pecheresse","Silke",6.9],["2025","martha","Silke",6.8],["2025","lambicblanche","Silke",6.3],["2025","lindemansgeuze","Silke",3.2],["2025","roseflower","Silke",3.5],["2025","goldentricky","Silke",5.9],["2025","dirtytalk","Silke",7.8],["2025","jambedebois","Silke",1.5],["2025","magma","Silke",6.0],["2025","fourchette","Silke",8.5],["2025","paixdieu","Silke",10.0],["2025","orval","Silke",9.0],["2025","seef","Silke",10.0],["2025","stillenacht","Silke",8.0],["2025","straffehendrik","Silke",3.0],["2025","grimbergenbrut","Lars",6.5],["2025","markies","Lars",6.5],["2025","tarot","Lars",8.1],["2025","pecheresse","Lars",4.8],["2025","martha","Lars",6.3],["2025","lambicblanche","Lars",10.0],["2025","lindemansgeuze","Lars",9.5],["2025","roseflower","Lars",8.8],["2025","goldentricky","Lars",8.5],["2025","dirtytalk","Lars",7.8],["2025","jambedebois","Lars",7.3],["2025","magma","Lars",7.8],["2025","fourchette","Lars",9.5],["2025","paixdieu","Lars",8.8],["2025","orval","Lars",8.2],["2025","seef","Lars",9.4],["2025","stillenacht","Lars",9.0],["2025","straffehendrik","Lars",7.6],["2026","boerenerf","Max",4.0],["2026","rubus","Max",6.0],["2026","affligem00","Max",4.5],["2026","imperialblond","Max",5.5],["2026","boerenerf","Marilyne",6.0],["2026","rubus","Marilyne",7.5],["2026","affligem00","Marilyne",6.0],["2026","imperialblond","Marilyne",5.5],["2026","boerenerf","Jente",3.1],["2026","rubus","Jente",7.3],["2026","affligem00","Jente",6.7],["2026","imperialblond","Jente",8.2],["2026","boerenerf","Lotje",4.0],["2026","rubus","Lotje",5.0],["2026","affligem00","Lotje",6.0],["2026","imperialblond","Lotje",7.0],["2026","boerenerf","Laurens",7.0],["2026","rubus","Laurens",7.0],["2026","affligem00","Laurens",2.0],["2026","imperialblond","Laurens",8.0],["2026","boerenerf","Pommie",5.9],["2026","rubus","Pommie",6.8],["2026","affligem00","Pommie",6.4],["2026","imperialblond","Pommie",5.3],["2026","boerenerf","Imke",0.0],["2026","rubus","Imke",7.0],["2026","affligem00","Imke",7.4],["2026","imperialblond","Imke",1.0],["2026","boerenerf","Saar",1.0],["2026","rubus","Saar",7.5],["2026","affligem00","Saar",7.5],["2026","imperialblond","Saar",3.0],["2026","boerenerf","Silke",4.5],["2026","rubus","Silke",6.0],["2026","affligem00","Silke",7.0],["2026","imperialblond","Silke",8.0],["2026","boerenerf","Wim",7.5],["2026","rubus","Wim",6.0],["2026","affligem00","Wim",8.0],["2026","imperialblond","Wim",4.0],["2026","boerenerf","Lars",10.0],["2026","rubus","Lars",3.0],["2026","affligem00","Lars",3.0],["2026","imperialblond","Lars",6.5]],"recs":[{"name":"Westmalle Tripel","brew":"Abdij der Trappisten van Westmalle","fam":"TRI","ax":[2,3,0,2,4,2],"why":"De moeder van alle tripels. Droog, kruidig en bitter.","trap":1},{"name":"Tripel Karmeliet","brew":"Brouwerij Bosteels","fam":"TRI","ax":[4,1,0,4,3,2],"why":"Driegranentripel. Zacht, fruitig en romig.","trap":0},{"name":"La Chouffe","brew":"Brasserie d'Achouffe","fam":"TRI","ax":[3,2,0,3,4,2],"why":"Sterk blond met koriander. Kruidig en fruitig.","trap":0},{"name":"Duvel","brew":"Duvel Moortgat","fam":"TRI","ax":[2,3,0,2,3,1],"why":"Het ijkpunt voor sterk blond. Droog, bruisend en bitter.","trap":0},{"name":"St. Bernardus Tripel","brew":"Brouwerij St. Bernardus","fam":"TRI","ax":[3,2,0,3,3,2],"why":"Ronde, fruitige abdijtripel uit Watou.","trap":0},{"name":"Omer Traditional Blond","brew":"Brouwerij Omer Vander Ghinste","fam":"TRI","ax":[3,2,0,3,2,2],"why":"Zacht en fruitig sterk blond.","trap":0},{"name":"Rochefort 10","brew":"Abbaye Notre-Dame de Saint-Rémy","fam":"ZWA","ax":[4,2,0,4,3,5],"why":"Zware trappist. Chocolade, vijg en karamel.","trap":1},{"name":"Westvleteren 12","brew":"Sint-Sixtusabdij","fam":"ZWA","ax":[4,2,0,4,3,5],"why":"Legendarische quadrupel. Rozijn, kandij en donker fruit.","trap":1},{"name":"Chimay Blauw","brew":"Abbaye de Scourmont","fam":"ZWA","ax":[3,2,0,3,3,4],"why":"Donkere trappist. Gebrand, kruidig en licht fruitig.","trap":1},{"name":"Westmalle Dubbel","brew":"Abdij der Trappisten van Westmalle","fam":"ZWA","ax":[3,2,0,3,2,4],"why":"Klassieke dubbel. Karamel, banaan en een droog einde.","trap":1},{"name":"Rochefort 8","brew":"Abbaye Notre-Dame de Saint-Rémy","fam":"ZWA","ax":[3,2,0,4,3,4],"why":"Iets lichter dan de 10. Gedroogd fruit en kruiden.","trap":1},{"name":"Boon Oude Geuze","brew":"Brouwerij Boon","fam":"ZUR","ax":[0,1,5,2,1,0],"why":"Toegankelijke echte geuze. Droog, citrus en pompelmoes.","trap":0},{"name":"Tilquin Oude Gueuze","brew":"Gueuzerie Tilquin","fam":"ZUR","ax":[0,1,4,3,1,0],"why":"Zachte, fruitige geuze uit Wallonië.","trap":0},{"name":"3 Fonteinen Oude Geuze","brew":"Brouwerij 3 Fonteinen","fam":"ZUR","ax":[0,2,5,2,1,0],"why":"Complex en strak zuur, voor de liefhebber.","trap":0},{"name":"Rodenbach Grand Cru","brew":"Brouwerij Rodenbach","fam":"ZUR","ax":[2,0,4,3,0,2],"why":"Vlaams roodbruin van de foeder. Zuur, kers en hout.","trap":0},{"name":"Duchesse de Bourgogne","brew":"Brouwerij Verhaeghe","fam":"ZUR","ax":[4,0,3,3,0,3],"why":"Zoetzuur roodbruin. Kers, balsamico en karamel.","trap":0},{"name":"Oude Kriek Boon","brew":"Brouwerij Boon","fam":"FRU","ax":[1,0,4,5,0,0],"why":"Echte kriek, zonder suiker. Zuur en vol kers.","trap":0},{"name":"Lindemans Kriek","brew":"Brouwerij Lindemans","fam":"FRU","ax":[5,0,2,5,0,0],"why":"Zoete, sappige kriek op lambiek.","trap":0},{"name":"Kasteel Rouge","brew":"Kasteel Brouwerij Vanhonsebrouck","fam":"FRU","ax":[5,0,1,5,0,2],"why":"Donker bier met kersen. Zoet en vol.","trap":0},{"name":"Framboise Boon","brew":"Brouwerij Boon","fam":"FRU","ax":[2,0,3,5,0,0],"why":"Frambozenlambiek. Fris, fruitig en maar licht gezoet.","trap":0},{"name":"XX Bitter","brew":"Brouwerij De Ranke","fam":"HOP","ax":[0,5,0,2,2,1],"why":"De bitterste klassieker van België. Droog en kruidig.","trap":0},{"name":"Taras Boulba","brew":"Brasserie de la Senne","fam":"HOP","ax":[0,4,0,3,1,1],"why":"Licht en heel hoppig. Citrus en gras, 4,5%.","trap":0},{"name":"Chouffe Houblon","brew":"Brasserie d'Achouffe","fam":"HOP","ax":[2,4,0,3,3,2],"why":"Tripel ontmoet IPA. Kruidig, fruitig en bitter.","trap":0},{"name":"Duvel Tripel Hop Citra","brew":"Duvel Moortgat","fam":"HOP","ax":[2,4,0,4,2,1],"why":"Duvel met extra Citra hop. Pompelmoes en tropisch fruit.","trap":0},{"name":"Zinnebir","brew":"Brasserie de la Senne","fam":"HOP","ax":[1,3,0,2,2,2],"why":"Brussels volksbier. Moutig met een bittere staart.","trap":0},{"name":"Brugse Zot Blond","brew":"Brouwerij De Halve Maan","fam":"BLO","ax":[2,2,0,3,2,2],"why":"Fris, fruitig blond uit Brugge.","trap":0},{"name":"Saison Dupont","brew":"Brasserie Dupont","fam":"BLO","ax":[1,3,1,2,4,1],"why":"De referentie voor saison. Droog, peperig en bruisend.","trap":0},{"name":"De Koninck","brew":"Brouwerij De Koninck","fam":"AMB","ax":[2,2,0,1,1,4],"why":"Het Antwerpse bolleke. Amber, karamel en zachte hop.","trap":0}]};
+const FAM={
+ TRI:{n:'Tripel & sterk blond',a:'Tripelliefhebber',t:'Goudblond en sterk, 8 tot 10%. Fruitige gist (banaan, peer), kruidig en vaak droog op het einde. Westmalle legde in 1934 de basis voor de stijl.'},
+ ZWA:{n:'Trappist & abdij, donker',a:'Traditionalist',t:'Dubbel, quadrupel en winterbier. Donkere mout, karamel en gedroogd fruit. De klassieke, traditionele kloosterstijl.'},
+ ZUR:{n:'Geuze & lambiek',a:'Zuurzoeker',t:'Spontane gisting uit het Pajottenland en de Zennevallei. Oude geuze is een blend van jonge en oude lambiek: droog, zuur en complex.'},
+ FRU:{n:'Fruitbier',a:'Fruitvriend',t:'Bier met kriek, framboos, perzik of tropisch fruit. Gaat van zoet en toegankelijk tot droog en zuur, zoals een oude kriek.'},
+ HOP:{n:'IPA & hoppig',a:'Hopliefhebber',t:'IPA en hoppige Belgen. Bitter, met citrus, tropisch fruit of hars uit de hop.'},
+ BLO:{n:'Blond & doordrinkbaar',a:'Doordrinker',t:'Lichter blond, 5 tot 7%. Fris, zacht moutig en makkelijk drinkbaar.'},
+ AMB:{n:'Amber & karakter',a:'Karakterkiezer',t:'Amber en speciale belge, plus buitenbeentjes zoals Orval. Karamel en mout, soms met een bitter of funky kantje.'},
+ NA:{n:'Alcoholvrij',a:'Nuchtere fijnproever',t:'Alcoholvrij of alcoholarm. Meestal iets zoeter en lichter van body dan het origineel.'}
+};
+const AX=['Zoet','Bitter','Zuur','Fruitig','Kruidig','Moutig'];
+const AVC=['#B5560F','#8A4A1F','#D98A1E','#6B3F1D','#C4661A','#A0522D','#E8730C','#7A5230'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round(n*10)/10).toFixed(1).replace('.',',');
+const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'x';
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function pear(x,y){const n=x.length;if(n<3)return null;const mx=mean(x),my=mean(y);let a=0,b=0,c=0;for(let i=0;i<n;i++){a+=(x[i]-mx)*(y[i]-my);b+=(x[i]-mx)**2;c+=(y[i]-my)**2}return b&&c?a/Math.sqrt(b*c):null}
+
+/* ---------- opslag: gedeeld (db) of lokaal ---------- */
+let db=null,canWrite=false;
+const shared={beers:{},ratings:{},people:{}};
+const local=lsGet('bm_local',null)||{beers:{},ratings:{},people:{}};
+const S={me:lsGet('bm_me',null),tab:'start',filter:'all',sort:'avg',sheet:null};
+async function initDb(){
+  try{
+    if(!window.claude||!window.claude.use)return;
+    const d=await window.claude.use('db');if(!d)return;
+    let cw=null;try{const u=await window.claude.use('user');if(u)cw=await u.can('data.write')}catch(e){}
+    db=d;canWrite=cw!==false;
+    ['beers','ratings','people'].forEach(c=>{
+      db.collection('bm_'+c).onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]=x.data()});shared[c]=o;refresh()},()=>{});
+    });
+    refresh();
+  }catch(e){}
+}
+async function save(col,id,data){
+  if(db&&canWrite){
+    try{await db.collection('bm_'+col).doc(id).set(data);return 'shared'}
+    catch(e){if(e&&e.code==='invalid_argument')canWrite=false}
+  }
+  local[col][id]=data;lsSet('bm_local',local);return 'local';
+}
+const isShared=()=>!!(db&&canWrite);
+
+/* ---------- model ---------- */
+let M=null;
+function build(){
+  const xb=Object.assign({},shared.beers,local.beers),xr=Object.assign({},shared.ratings,local.ratings),xp=Object.assign({},shared.people,local.people);
+  const famAx={};
+  Object.keys(FAM).forEach(f=>{const l=D.beers.filter(b=>b.fam===f);famAx[f]=AX.map((_,k)=>l.length?Math.round(mean(l.map(b=>b.ax[k]))):2)});
+  const beers=D.beers.map(b=>Object.assign({},b));
+  Object.entries(xb).forEach(([id,b])=>{
+    if(!b||typeof b.name!=='string'||!b.name.trim())return;
+    const fam=FAM[b.fam]?b.fam:null;
+    beers.push({id,name:b.name.slice(0,60),brew:typeof b.brew==='string'?b.brew.slice(0,60):null,place:null,style:fam?FAM[fam].n:null,abv:null,fam,ax:fam?famAx[fam]:null,
+      c:{TRI:'#E9A21B',ZWA:'#4A2412',ZUR:'#E9A21B',FRU:'#A8243A',HOP:'#F2C55C',BLO:'#F4D675',AMB:'#C4661A',NA:'#F0B429'}[fam]||'#F0B429',
+      glass:{TRI:'tulp',ZWA:'kelk',ZUR:'fluit',FRU:'fluit',AMB:'kelk'}[fam]||'pint',desc:null,q:null,trap:0,ev:['x'],by:typeof b.by==='string'?b.by.slice(0,40):null,ts:+b.ts||0,x:1});
+  });
+  const bm={};beers.forEach(b=>bm[b.id]=b);
+  const obs=D.ratings.map(r=>({ev:r[0],b:r[1],p:r[2],s:r[3]}));
+  Object.values(xr).forEach(r=>{
+    if(!r||typeof r.person!=='string'||!bm[r.beer])return;const s=+r.score;if(!(s>=0&&s<=10))return;
+    obs.push({ev:'x',b:r.beer,p:r.person.slice(0,40),s:Math.round(s*10)/10,ts:+r.ts||0,note:typeof r.note==='string'?r.note.slice(0,200):''});
+  });
+  const people=D.people.slice();
+  const addP=n=>{n=String(n||'').trim().slice(0,40);if(n&&!people.some(p=>p.toLowerCase()===n.toLowerCase()))people.push(n)};
+  Object.values(xp).forEach(p=>p&&addP(p.name));obs.forEach(o=>addP(o.p));
+  const canon=n=>people.find(p=>p.toLowerCase()===String(n).toLowerCase())||n;
+  obs.forEach(o=>o.p=canon(o.p));
+  const pb={},byB={};
+  obs.forEach(o=>{((pb[o.p]=pb[o.p]||{})[o.b]=pb[o.p][o.b]||[]).push(o.s);(byB[o.b]=byB[o.b]||[]).push(o)});
+  Object.keys(pb).forEach(p=>Object.keys(pb[p]).forEach(b=>pb[p][b]=mean(pb[p][b])));
+  const pm={};Object.keys(pb).forEach(p=>pm[p]=mean(Object.values(pb[p])));
+  const avg={};Object.keys(byB).forEach(b=>avg[b]=mean(byB[b].map(o=>o.s)));
+  M={beers,bm,obs,people,pb,pm,byB,avg,mc:{},pc:{}};
+}
+function match(a,b){
+  const k=a<b?a+'|'+b:b+'|'+a;if(M.mc[k])return M.mc[k];
+  const A=M.pb[a]||{},B=M.pb[b]||{},ks=Object.keys(A).filter(x=>x in B);
+  const r=ks.length>=5?pear(ks.map(x=>A[x]),ks.map(x=>B[x])):null;
+  const gap=ks.length?mean(ks.map(x=>Math.abs(A[x]-B[x]))):null;
+  return M.mc[k]={n:ks.length,r,gap,ks,pct:r==null?null:Math.max(0,Math.round(r*100))};
+}
+const mLabel=m=>m.r==null?'Te weinig gedeelde bieren':m.r>=.7?'Smaakgenoten':m.r>=.4?'Vaak eens':m.r>=.1?'Soms eens':'Tegenpolen';
+function profile(p){
+  if(M.pc[p])return M.pc[p];
+  const P=M.pb[p]||{},ids=Object.keys(P),m=ids.length?M.pm[p]:null;
+  const fam={};
+  ids.forEach(id=>{const f=M.bm[id].fam;if(f)(fam[f]=fam[f]||[]).push(P[id])});
+  const fs=Object.keys(fam).map(f=>({f,n:fam[f].length,avg:mean(fam[f]),d:mean(fam[f])-m})).sort((a,b)=>b.avg-a.avg);
+  const wi=ids.filter(id=>M.bm[id].ax);
+  const ax=AX.map((_,k)=>wi.length>=6?pear(wi.map(id=>P[id]),wi.map(id=>M.bm[id].ax[k])):null);
+  const top=fs.filter(x=>x.n>=2)[0]||null;
+  return M.pc[p]={n:ids.length,m,fs,ax,top,fd:Object.fromEntries(fs.filter(x=>x.n>=2).map(x=>[x.f,x.d]))};
+}
+function predict(p,b){
+  const pr=profile(p);if(pr.m==null)return null;
+  let w=0,v=0;
+  M.people.forEach(q=>{if(q===p||!M.pb[q]||!(b.id in M.pb[q]))return;const mt=match(p,q);if(mt.r!=null&&mt.r>.2){w+=mt.r;v+=mt.r*(M.pb[q][b.id]-M.pm[q])}});
+  const c=b.fam&&pr.fd[b.fam]!=null?pr.fd[b.fam]:0;
+  const x=pr.m+(w>0?.6*(v/w)+.4*c:c);
+  return Math.max(0,Math.min(10,x));
+}
+function recScore(p,r){
+  const pr=profile(p);let s=pr.m+(pr.fd[r.fam]||0)*.7;
+  pr.ax.forEach((a,k)=>{if(a!=null)s+=a*(r.ax[k]-2)*.25});
+  return s;
+}
+function recWhy(p,r){
+  const pr=profile(p);let best=null;
+  pr.ax.forEach((a,k)=>{if(a!=null&&a>.2&&r.ax[k]>=3&&(!best||a>best.a))best={a,k}});
+  if(pr.fd[r.fam]>0.3)return 'Je scoort '+FAM[r.fam].n.toLowerCase()+' hoger dan je gemiddelde.';
+  if(best)return 'Past bij je voorkeur voor '+AX[best.k].toLowerCase()+'.';
+  return 'Een klassieker om je profiel aan te scherpen.';
+}
+
+/* ---------- bouwstenen ---------- */
+function av(n,size){let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return `<span class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.42)}px;background:${AVC[h%AVC.length]}">${esc(n[0].toUpperCase())}</span>`}
+function glass(t,c,size){
+  const foam='#FFF8EC',st='#C9B8A6';let s;
+  if(t==='pint')s=`<path d="M15 12H33L31 42Q31 43 30 43H18Q17 43 17 42Z" fill="${c}"/><rect x="14" y="7" width="20" height="7" rx="3.5" fill="${foam}"/>`;
+  else if(t==='kelk')s=`<rect x="23" y="30" width="2" height="10" fill="${st}"/><rect x="16" y="40" width="16" height="2.6" rx="1.3" fill="${st}"/><path d="M12 13C12 26 18 31 24 31C30 31 36 26 36 13Z" fill="${c}"/><rect x="11" y="8" width="26" height="7" rx="3.5" fill="${foam}"/>`;
+  else if(t==='fluit')s=`<rect x="23" y="32" width="2" height="9" fill="${st}"/><rect x="18" y="41" width="12" height="2.6" rx="1.3" fill="${st}"/><path d="M19 10C18 24 19 31 24 33C29 31 30 24 29 10Z" fill="${c}"/><rect x="18" y="6" width="12" height="6" rx="3" fill="${foam}"/>`;
+  else s=`<rect x="23" y="32" width="2" height="8" fill="${st}"/><rect x="17" y="40" width="14" height="2.6" rx="1.3" fill="${st}"/><path d="M16 12C13 24 14 32 24 33C34 32 35 24 32 12Z" fill="${c}"/><rect x="15" y="7" width="18" height="7" rx="3.5" fill="${foam}"/>`;
+  return `<span class="gl" style="width:${size}px;height:${size}px"><svg viewBox="0 0 48 48" width="${Math.round(size*.82)}" height="${Math.round(size*.82)}">${s}</svg></span>`;
+}
+function beerRow(b,opt){
+  opt=opt||{};const mine=S.me&&M.pb[S.me]?M.pb[S.me][b.id]:null,a=M.avg[b.id];
+  const sub=[b.brew,b.style].filter(Boolean).join(' · ')||'Nog niet thuisgebracht';
+  let sc='';
+  if(opt.score!=null)sc=`<span class="sc mine"><b>${fmt(opt.score)}</b><span>${esc(opt.lab||'')}</span></span>`;
+  else sc=(mine!=null?`<span class="sc mine"><b>${fmt(mine)}</b><span>jij</span></span>`:'')+(a!=null?`<span class="sc"><b>${fmt(a)}</b><span>groep</span></span>`:`<span class="sc"><b>·</b><span>geen score</span></span>`);
+  return `<button class="row" data-a="beer" data-id="${esc(b.id)}">${opt.rank?`<span class="rank">${opt.rank}</span>`:''}${glass(b.glass,b.c,48)}<span class="t"><b>${esc(b.name)}</b><span>${esc(sub)}</span></span>${sc}</button>`;
+}
+const evLabel=e=>e==='x'?'Buiten de tasting':(D.events.find(x=>x.id===e)||{}).label||e;
+const ago=ts=>{if(!ts)return '';const d=Math.floor((Date.now()-ts)/864e5);return d<=0?'vandaag':d===1?'gisteren':d+' dagen geleden'};
+const names=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' en '+l[l.length-1];
+function buddies(p){return M.people.filter(q=>q!==p&&M.pb[q]).map(q=>({q,m:match(p,q)})).filter(x=>x.m.r!=null&&x.m.r>=.4).sort((a,b)=>b.m.r-a.m.r)}
+function notifs(){
+  const seen=lsGet('bm_seen_'+S.me,0);
+  return M.obs.filter(o=>o.ev==='x'&&o.p!==S.me&&o.ts>seen&&o.s>=7).map(o=>({o,m:match(S.me,o.p)})).filter(x=>x.m.r!=null&&x.m.r>=.4).sort((a,b)=>b.o.ts-a.o.ts);
+}
+
+/* ---------- schermen ---------- */
+function vStart(){
+  const pr=profile(S.me),bd=buddies(S.me),nt=notifs();
+  const last=D.events.slice().reverse().find(e=>M.obs.some(o=>o.ev===e.id));
+  const topLast=last?D.beers.filter(b=>b.ev.includes(last.id)).map(b=>{const l=M.obs.filter(o=>o.ev===last.id&&o.b===b.id);return l.length?{b,a:mean(l.map(o=>o.s))}:null}).filter(Boolean).sort((x,y)=>y.a-x.a).slice(0,3):[];
+  const feed=M.obs.filter(o=>o.ev==='x').sort((a,b)=>b.ts-a.ts).slice(0,8);
+  let h=`<div class="hero"><span class="eyebrow">${pr.top?esc(FAM[pr.top.f].a):'Nieuw bij Beer Mate'}</span><h1>Dag ${esc(S.me)}</h1>
+  <p>${pr.n?`Je beste stijl is ${esc(FAM[pr.top?pr.top.f:pr.fs[0].f].n.toLowerCase())}.`:'Voeg je eerste bier toe om je smaakprofiel te starten.'}</p>
+  <div class="stats"><div><b>${pr.n}</b><span>bieren geproefd</span></div><div><b>${pr.m!=null?fmt(pr.m):'·'}</b><span>gemiddelde score</span></div><div><b>${bd.length?bd[0].m.pct+'%':'·'}</b><span>${bd.length?'match met '+esc(bd[0].q):'beste match'}</span></div></div></div>
+  <div style="margin-top:16px"><button class="btn" data-a="add">Bier toevoegen</button></div>`;
+  h+=`<h2>Meldingen</h2>`;
+  if(nt.length){h+=`<div class="list">`+nt.slice(0,5).map(x=>`<button class="row" data-a="beer" data-id="${esc(x.o.b)}">${av(x.o.p,44)}<span class="t"><b>${esc(x.o.p)} gaf ${fmt(x.o.s)}</b><span>${esc(M.bm[x.o.b].name)} · ${x.m.pct}% match met jou</span></span></button>`).join('')+`</div><div style="margin-top:10px"><button class="btn s" data-a="seen">Markeer als gelezen</button></div>`}
+  else h+=`<div class="panel empty">Geen nieuwe meldingen. Je krijgt hier bericht als iemand met jouw smaak een bier hoog scoort.</div>`;
+  if(topLast.length)h+=`<h2>Top van ${esc(last.label)}</h2><div class="list">${topLast.map((x,i)=>beerRow(x.b,{rank:i+1})).join('')}</div>`;
+  h+=`<h2>Recent in de groep</h2>`;
+  h+=feed.length?`<div class="list">${feed.map(o=>`<button class="row" data-a="beer" data-id="${esc(o.b)}">${av(o.p,44)}<span class="t"><b>${esc(o.p)} · ${esc(M.bm[o.b].name)}</b><span>${esc(o.note||ago(o.ts))}</span></span><span class="sc mine"><b>${fmt(o.s)}</b><span>${esc(ago(o.ts))}</span></span></button>`).join('')}</div>`:`<div class="panel empty">Nog niets toegevoegd buiten de tastings.</div>`;
+  h+=`<div class="note${isShared()?'':' w'}">${isShared()?'Gedeelde modus: wat je toevoegt is zichtbaar voor iedereen met toegang.':db?'Alleen lezen: je ziet de scores van de groep, maar wat je toevoegt blijft op dit toestel. Vraag Lars om bewerkrechten om mee te scoren.':'Wat je toevoegt, wordt op dit toestel bewaard.'}</div>`;
+  return h;
+}
+function vBieren(){
+  const f=S.filter;let l=M.beers.filter(b=>f==='all'||b.ev.includes(f));
+  const my=M.pb[S.me]||{};
+  l.sort(S.sort==='name'?(a,b)=>a.name.localeCompare(b.name):S.sort==='mine'?(a,b)=>(my[b.id]??-1)-(my[a.id]??-1):(a,b)=>(M.avg[b.id]??-1)-(M.avg[a.id]??-1));
+  const ch=[['all','Alles']].concat(D.events.map(e=>[e.id,e.id]),[['x','Toegevoegd']]);
+  const so=[['avg','Groepsscore'],['mine','Mijn score'],['name','Naam']];
+  return `<h1>Bieren</h1><p class="sub">${l.length} bieren. Tik op een bier voor alle scores.</p>
+  <div class="chips">${ch.map(c=>`<button class="chip${f===c[0]?' on':''}" data-a="filter" data-id="${c[0]}">${c[1]}</button>`).join('')}</div>
+  <div class="chips">${so.map(c=>`<button class="chip${S.sort===c[0]?' on':''}" data-a="sort" data-id="${c[0]}">${c[1]}</button>`).join('')}</div>
+  <div class="list">${l.map(b=>beerRow(b)).join('')||'<div class="panel empty">Nog geen bieren in deze lijst.</div>'}</div>
+  <div style="margin-top:16px"><button class="btn" data-a="add">Bier toevoegen</button></div>`;
+}
+function vIk(){
+  const P=M.pb[S.me]||{},ids=Object.keys(P).sort((a,b)=>P[b]-P[a]);
+  if(!ids.length)return `<h1>Mijn bieren</h1><div class="panel empty">Je hebt nog geen scores. Voeg een bier toe of geef een score bij een bier uit de lijst.</div><div style="margin-top:16px"><button class="btn" data-a="add">Bier toevoegen</button></div>`;
+  const m=M.pm[S.me],dg=mean(ids.map(id=>P[id]-M.avg[id]));
+  const odd=ids.filter(id=>M.byB[id].length>2).map(id=>({id,d:P[id]-M.avg[id]})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,3);
+  return `<h1>Mijn bieren</h1><p class="sub">Jouw ranglijst, van hoog naar laag.</p>
+  <div class="two"><div class="mini"><b>${ids.length}</b><span>bieren gescoord</span></div><div class="mini"><b>${fmt(m)}</b><span>gemiddeld, ${Math.abs(dg)<.05?'gelijk aan de groep':fmt(Math.abs(dg))+(dg>0?' boven':' onder')+' de groep'}</span></div></div>
+  <h2>Tegen de stroom in</h2><div class="list">${odd.map(x=>beerRow(M.bm[x.id],{score:P[x.id],lab:(x.d>0?'+':'-')+fmt(Math.abs(x.d))+' vs groep'})).join('')}</div>
+  <h2>Mijn top</h2><div class="list">${ids.map((id,i)=>beerRow(M.bm[id],{rank:i+1,score:P[id],lab:M.bm[id].ev.map(e=>e==='x'?'eigen':e).join(', ')})).join('')}</div>`;
+}
+function vSmaak(){
+  const pr=profile(S.me);
+  if(pr.n<3)return `<h1>Smaakprofiel</h1><div class="panel empty">Scoor minstens drie bieren om je smaakprofiel te zien.</div>`;
+  const t=pr.top||pr.fs[0];
+  const axs=pr.ax.map((a,k)=>({a,k})).filter(x=>x.a!=null);
+  const lo=axs.slice().sort((a,b)=>a.a-b.a)[0],hi=axs.slice().sort((a,b)=>b.a-a.a)[0];
+  let line='';if(hi&&hi.a>.15)line+=`Hoe ${AX[hi.k].toLowerCase()}er, hoe hoger je score. `;if(lo&&lo.a<-.15)line+=`${AX[lo.k]} trekt je score omlaag.`;
+  let h=`<div class="hero"><span class="eyebrow">Jouw smaakprofiel</span><h1>${esc(FAM[t.f].a)}</h1><p>${esc(FAM[t.f].n)} krijgt van jou gemiddeld ${fmt(t.avg)}, dat is ${fmt(Math.abs(t.d))} ${t.d>=0?'boven':'onder'} je gemiddelde. ${esc(line)}</p></div>`;
+  h+=`<h2>Stijlen</h2><div class="card">${pr.fs.map(x=>`<div class="fam"><div class="h"><b>${esc(FAM[x.f].n)}</b><span>${fmt(x.avg)} · ${x.n} ${x.n===1?'bier':'bieren'}</span></div><div class="bar${x===t?' hi':''}"><i style="width:${x.avg*10}%"></i></div><p>${esc(FAM[x.f].t)}</p></div>`).join('')}</div>`;
+  if(axs.length){h+=`<h2>Smaken</h2><div class="card">${axs.map(x=>{const w=Math.min(50,Math.abs(x.a)*50);return `<div class="dv"><span class="n">${AX[x.k]}</span><span class="tr"><u></u><i style="${x.a>=0?'left:50%':'right:50%'};width:${w}%;background:${x.a>=0?'var(--orange)':'var(--brown)'}"></i></span><span class="w">${x.a>.3?'houd je van':x.a>.1?'licht positief':x.a<-.3?'liever niet':x.a<-.1?'licht negatief':'neutraal'}</span></div>`}).join('')}<p class="sub" style="margin:10px 0 0;font-size:12px">Rechts van het midden: bieren met meer van deze smaak krijgen van jou hogere scores.</p></div>`}
+  const un=M.beers.filter(b=>!(M.pb[S.me]&&b.id in M.pb[S.me])&&b.fam&&M.avg[b.id]!=null).map(b=>({b,s:predict(S.me,b)})).sort((a,b)=>b.s-a.s).slice(0,3);
+  if(un.length)h+=`<h2>Gemist op de tastings</h2><p class="sub">Geproefd door de groep, nog niet door jou.</p><div class="list">${un.map(x=>beerRow(x.b,{score:x.s,lab:'verwacht'})).join('')}</div>`;
+  const tasted=new Set(Object.keys(M.pb[S.me]||{}).map(id=>M.bm[id].name.toLowerCase()));
+  const rc=D.recs.filter(r=>!tasted.has(r.name.toLowerCase())).map(r=>({r,s:recScore(S.me,r)})).sort((a,b)=>b.s-a.s).slice(0,5);
+  h+=`<h2>Nieuw om te proberen</h2><div class="list">${rc.map(x=>`<div class="row">${glass({TRI:'tulp',ZWA:'kelk',ZUR:'fluit',FRU:'fluit',AMB:'kelk'}[x.r.fam]||'pint',{TRI:'#E9A21B',ZWA:'#4A2412',ZUR:'#E9A21B',FRU:'#A8243A',HOP:'#F2C55C',BLO:'#F4D675',AMB:'#C4661A'}[x.r.fam],48)}<span class="t"><b>${esc(x.r.name)}</b><span style="white-space:normal">${esc(x.r.why)} ${esc(recWhy(S.me,x.r))}</span></span></div>`).join('')}</div>`;
+  return h;
+}
+function vMatches(){
+  const l=M.people.filter(q=>q!==S.me&&M.pb[q]).map(q=>({q,m:match(S.me,q)})).sort((a,b)=>(b.m.r??-2)-(a.m.r??-2));
+  let best=null;
+  for(let i=0;i<M.people.length;i++)for(let j=i+1;j<M.people.length;j++){const a=M.people[i],b=M.people[j];if(!M.pb[a]||!M.pb[b])continue;const m=match(a,b);if(m.r!=null&&m.n>=10&&(!best||m.r>best.m.r))best={a,b,m}}
+  return `<h1>Matches</h1><p class="sub">Hoe vaak ben je het eens over bier? Berekend op de bieren die jullie allebei scoorden.</p>
+  ${best?`<div class="panel" style="margin-bottom:14px"><span class="pill d">Beste duo van de groep</span><div style="font-size:20px;font-weight:700;margin-top:10px">${esc(best.a)} en ${esc(best.b)} · ${best.m.pct}%</div></div>`:''}
+  <div class="list">${l.map(x=>`<button class="row" data-a="person" data-id="${esc(x.q)}">${av(x.q,48)}<span class="t"><b>${esc(x.q)}</b><span>${esc(mLabel(x.m))} · ${x.m.n} gedeelde bieren</span></span><span class="sc${x.m.r>=.4?' mine':''}"><b>${x.m.pct==null?'·':x.m.pct+'%'}</b><span>match</span></span></button>`).join('')||'<div class="panel empty">Nog geen anderen om mee te vergelijken.</div>'}</div>`;
+}
+
+/* ---------- sheets ---------- */
+function shBeer(id){
+  const b=M.bm[id];if(!b)return '';
+  const l=M.byB[id]||[],my=l.filter(o=>o.p===S.me),p=my.length?null:predict(S.me,b);
+  let h=`<div class="bh">${glass(b.glass,b.c,84)}<div><h1>${esc(b.name)}</h1><div class="sub" style="margin:0">${esc([b.brew,b.place].filter(Boolean).join(' · ')||'Brouwerij onbekend')}</div></div></div>
+  <div style="margin:14px 0 4px;display:flex;flex-wrap:wrap;gap:6px">${b.style?`<span class="pill">${esc(b.style)}</span>`:''}${b.abv!=null?`<span class="pill g">${fmt(b.abv)}%</span>`:''}${b.trap?'<span class="pill d">Trappist</span>':''}${b.fam&&!b.x?`<span class="pill g">${esc(FAM[b.fam].n)}</span>`:''}${b.x?`<span class="pill g">Toegevoegd door ${esc(b.by||'iemand')}</span>`:''}</div>`;
+  if(b.desc)h+=`<p>${esc(b.desc)}</p>`;
+  if(b.q)h+=`<div class="note w">Te bevestigen: ${esc(b.q)}</div>`;
+  if(b.ax)h+=`<h2>Smaakprofiel</h2><div class="card axg">${AX.map((n,k)=>`<div><span>${n}</span><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${i<=b.ax[k]?'on':''}"></i>`).join('')}</span></div>`).join('')}</div>`;
+  h+=`<h2>Scores${l.length?` · groep ${fmt(M.avg[id])}`:''}</h2>`;
+  if(!l.length)h+=`<div class="panel empty">Nog geen scores voor dit bier.</div>`;
+  const evs=[...new Set(l.map(o=>o.ev))];
+  evs.forEach(e=>{const g=l.filter(o=>o.ev===e).sort((a,b)=>b.s-a.s);
+    h+=`<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>${esc(evLabel(e))}</b><span class="sub" style="margin:0">gem. ${fmt(mean(g.map(o=>o.s)))}</span></div>${g.map(o=>`<div class="rr${o.p===S.me?' hi':''}"><span class="n">${esc(o.p)}</span><span class="bar${o.p===S.me?' hi':''}"><i style="width:${o.s*10}%"></i></span><span class="v">${fmt(o.s)}</span></div>`).join('')}</div>`});
+  if(!my.length){
+    h+=`<h2>Jouw score</h2><div class="card">${p!=null&&b.fam?`<div class="sub" style="text-align:center;margin:0">Verwacht voor jou: ${fmt(p)}</div>`:''}<div class="big" id="rv">${fmt(p!=null?p:7)}</div><input type="range" id="rs" min="0" max="10" step="0.1" value="${(p!=null?p:7).toFixed(1)}"><div style="margin-top:14px"><button class="btn" data-a="rate" data-id="${esc(id)}">Score opslaan</button></div></div>`;
+  }
+  h+=`<p style="margin-top:18px"><a href="https://untappd.com/search?q=${encodeURIComponent(b.name)}" target="_blank" rel="noopener">Bekijk op Untappd</a></p>`;
+  return h;
+}
+function shPerson(q){
+  const m=match(S.me,q),A=M.pb[S.me]||{},B=M.pb[q]||{},pq=profile(q);
+  const ds=m.ks.map(id=>({id,a:A[id],b:B[id],d:Math.abs(A[id]-B[id])}));
+  const agree=ds.filter(x=>x.a>=7&&x.b>=7).sort((x,y)=>(y.a+y.b)-(x.a+x.b)).slice(0,3),clash=ds.slice().sort((x,y)=>y.d-x.d).slice(0,3);
+  const li=x=>`<button class="row" data-a="beer" data-id="${esc(x.id)}">${glass(M.bm[x.id].glass,M.bm[x.id].c,44)}<span class="t"><b>${esc(M.bm[x.id].name)}</b><span>${esc(M.bm[x.id].style||'')}</span></span><span class="sc mine"><b>${fmt(x.a)}</b><span>jij</span></span><span class="sc"><b>${fmt(x.b)}</b><span>${esc(q)}</span></span></button>`;
+  return `<div class="bh">${av(q,72)}<div><h1>${esc(q)}</h1><div class="sub" style="margin:0">${pq.top?esc(FAM[pq.top.f].a)+' · ':''}${pq.n} bieren</div></div></div>
+  <div class="two" style="margin-top:16px"><div class="mini"><b>${m.pct==null?'·':m.pct+'%'}</b><span>${esc(mLabel(m))}</span></div><div class="mini"><b>${m.gap==null?'·':fmt(m.gap)}</b><span>punten verschil gemiddeld, ${m.n} bieren</span></div></div>
+  ${agree.length?`<h2>Hier zijn jullie het eens</h2><div class="list">${agree.map(li).join('')}</div>`:''}
+  ${clash.length?`<h2>Grootste discussies</h2><div class="list">${clash.map(li).join('')}</div>`:''}
+  ${pq.fs.length?`<h2>Stijlen van ${esc(q)}</h2><div class="card">${pq.fs.slice(0,4).map(x=>`<div class="rr"><span class="n" style="width:150px">${esc(FAM[x.f].n)}</span><span class="bar"><i style="width:${x.avg*10}%"></i></span><span class="v">${fmt(x.avg)}</span></div>`).join('')}</div>`:''}`;
+}
+function shAdd(){
+  return `<h1 style="font-size:26px;margin-top:0">Bier toevoegen</h1><p class="sub">Geproefd buiten de tasting? Zet het erbij.</p>
+  <label for="an">Naam van het bier</label><input type="text" id="an" maxlength="60" placeholder="bv. Westmalle Tripel">
+  <label for="ab">Brouwerij</label><input type="text" id="ab" maxlength="60" placeholder="optioneel">
+  <label for="af">Stijl</label><select id="af">${Object.keys(FAM).map(f=>`<option value="${f}">${esc(FAM[f].n)}</option>`).join('')}</select>
+  <label>Jouw score</label><div class="card"><div class="big" id="rv">7,5</div><input type="range" id="rs" min="0" max="10" step="0.1" value="7.5"></div>
+  <label for="ao">Notitie</label><input type="text" id="ao" maxlength="200" placeholder="optioneel">
+  <div style="margin-top:20px"><button class="btn" data-a="savebeer">Opslaan</button></div>`;
+}
+function shPick(){
+    return `<h1 style="font-size:28px;margin-top:0">Wie ben jij?</h1><p class="sub">Kies je naam om je scores, matches en smaakprofiel te zien.</p>
+  <div class="grid">${M.people.map(p=>`<button class="who" data-a="pick" data-id="${esc(p)}">${av(p,46)}${esc(p)}<small>${M.pb[p]?Object.keys(M.pb[p]).length+' bieren':'nieuw'}</small></button>`).join('')}</div>
+  <label for="pn">Sta je er niet bij?</label><input type="text" id="pn" maxlength="24" placeholder="Jouw voornaam">
+  <div style="margin-top:12px"><button class="btn s" data-a="newp">Nieuwe naam toevoegen</button></div>`;
+}
+
+/* ---------- render ---------- */
+const ICON={start:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',bieren:'<path d="M7 4h10l-1 16H8z"/><path d="M7.3 8h9.4"/>',ik:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/>',smaak:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8l5.5 5.5"/>',matches:'<circle cx="8.5" cy="9" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2.5 19c.6-3.4 3-5 6-5s5.4 1.6 6 5M15.5 14c2.8 0 5 1.400 5.800 4.500"/>'};
+const TABS=[['start','Start'],['bieren','Bieren'],['ik','Mijn top'],['smaak','Smaak'],['matches','Matches']];
+function renderMain(){
+  if(!S.me){$('#app').innerHTML=`<div class="top"><div class="brand"><i>${logo()}</i>Beer Mate</div></div>`;$('#nav').innerHTML='';return}
+  const v={start:vStart,bieren:vBieren,ik:vIk,smaak:vSmaak,matches:vMatches}[S.tab]();
+  $('#app').innerHTML=`<div class="top"><div class="brand"><i>${logo()}</i>Beer Mate</div><button class="me" data-a="switch">${av(S.me,30)}${esc(S.me)}</button></div>${v}`;
+  $('#nav').innerHTML=`<div>${TABS.map(t=>`<button class="${S.tab===t[0]?'on':''}" data-a="tab" data-id="${t[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[t[0]]}</svg>${t[1]}</button>`).join('')}</div>`;
+}
+const logo=()=>'<svg viewBox="0 0 48 48" width="24" height="24"><path d="M15 14H33L31 42Q31 43 30 43H18Q17 43 17 42Z" fill="#FFD27A"/><rect x="14" y="8" width="20" height="8" rx="4" fill="#fff"/></svg>';
+function renderSheet(){
+  const s=S.sheet;if(!s){$('#ov').innerHTML='';return}
+  const c=s.t==='beer'?shBeer(s.id):s.t==='person'?shPerson(s.id):s.t==='add'?shAdd():shPick();
+  $('#ov').innerHTML=`<div class="ov" data-a="bg"><div class="sheet">${s.t==='pick'&&!S.me?'':'<button class="x" data-a="close" aria-label="Sluiten">×</button>'}${c}</div></div>`;
+}
+function refresh(){build();if(!S.me&&!S.sheet)S.sheet={t:'pick'};renderMain();if(S.sheet&&(S.sheet.t==='beer'||S.sheet.t==='person'||(S.sheet.t==='pick'&&!$('#pn'))))renderSheet();else if(!$('#ov').innerHTML&&S.sheet)renderSheet()}
+function open(s){S.sheet=s;renderSheet();const e=$('.sheet');if(e)e.scrollTop=0}
+let tt=null;function toast(m){$('#toast').innerHTML=`<div class="toast">${esc(m)}</div>`;clearTimeout(tt);tt=setTimeout(()=>{$('#toast').innerHTML=''},4200)}
+function go(t){S.tab=t;try{history.replaceState(null,'','#'+t)}catch(e){location.hash=t}renderMain();window.scrollTo(0,0)}
+
+document.addEventListener('input',e=>{if(e.target.id==='rs'){const v=$('#rv');if(v)v.textContent=fmt(+e.target.value)}});
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,id=el.dataset.id;
+  if(a==='bg'){if(e.target===el&&S.me){S.sheet=null;renderSheet()}return}
+  if(a==='tab')go(id);
+  else if(a==='filter'){S.filter=id;renderMain()}
+  else if(a==='sort'){S.sort=id;renderMain()}
+  else if(a==='beer')open({t:'beer',id});
+  else if(a==='person')open({t:'person',id});
+  else if(a==='add')open({t:'add'});
+  else if(a==='switch')open({t:'pick'});
+  else if(a==='close'){S.sheet=null;renderSheet()}
+  else if(a==='seen'){lsSet('bm_seen_'+S.me,Date.now());renderMain()}
+  else if(a==='pick'){S.me=id;lsSet('bm_me',id);S.sheet=null;renderSheet();go('start')}
+  else if(a==='newp'){
+    const n=($('#pn').value||'').trim().slice(0,24);if(!n){toast('Vul eerst je voornaam in.');return}
+    const ex=M.people.find(p=>p.toLowerCase()===n.toLowerCase());
+    if(!ex)await save('people',slug(n),{name:n,ts:Date.now()});
+    S.me=ex||n;lsSet('bm_me',S.me);S.sheet=null;refresh();renderSheet();go('start');
+  }
+  else if(a==='rate'){
+    el.disabled=true;const s=Math.round(+$('#rs').value*10)/10;
+    const w=await save('ratings',slug(id)+'__'+slug(S.me),{beer:id,person:S.me,score:s,ts:Date.now(),note:''});
+    refresh();open({t:'beer',id});toast(w==='shared'?'Score opgeslagen en gedeeld met de groep.':'Score opgeslagen op dit toestel.');
+  }
+  else if(a==='savebeer'){
+    const n=($('#an').value||'').trim();if(!n){toast('Geef het bier een naam.');return}
+    el.disabled=true;
+    const ex=M.beers.find(b=>b.name.toLowerCase()===n.toLowerCase());
+    const bid=ex?ex.id:'x-'+slug(n)+'-'+Math.random().toString(36).slice(2,6),ts=Date.now(),s=Math.round(+$('#rs').value*10)/10;
+    let w='local';
+    if(!ex)w=await save('beers',bid,{name:n.slice(0,60),brew:($('#ab').value||'').trim().slice(0,60),fam:$('#af').value,by:S.me,ts});
+    w=await save('ratings',slug(bid)+'__'+slug(S.me),{beer:bid,person:S.me,score:s,ts,note:($('#ao').value||'').trim().slice(0,200)});
+    refresh();const bd=buddies(S.me).slice(0,3).map(x=>x.q);
+    open({t:'beer',id:bid});
+    toast(w==='shared'?('Opgeslagen.'+(s>=7&&bd.length?' '+names(bd)+' '+(bd.length>1?'krijgen':'krijgt')+' een melding.':'')):'Opgeslagen op dit toestel.');
+  }
+});
+window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t)&&t!==S.tab){S.tab=t;renderMain()}});
+(function(){const t=location.hash.slice(1);if(TABS.some(x=>x[0]===t))S.tab=t})();
+refresh();initDb();
+</script>
+</body>
+</html>
