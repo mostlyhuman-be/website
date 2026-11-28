@@ -148,6 +148,10 @@ body{overflow-x:clip}
   .sheet{padding-left:16px;padding-right:16px}
   .bh{gap:12px}.bh h1{font-size:23px}
 }
+.ax1{padding:2px 0}.ax1+.ax1{border-top:1px solid var(--line)}
+.axw{margin:0 0 8px 74px;font-size:12px;color:var(--mute);line-height:1.4}
+.dv .w{width:44px;font-weight:700;font-size:13px;color:var(--ink)}
+@media(max-width:480px){.axw{margin-left:0}}
 </style>
 </head>
 <body>
@@ -259,34 +263,84 @@ function match(a,b){
   return M.mc[k]={n:ks.length,r,gap,ks,pct:r==null?null:Math.max(0,Math.round(r*100))};
 }
 const mLabel=m=>m.r==null?'Te weinig gedeelde bieren':m.r>=.7?'Smaakgenoten':m.r>=.4?'Vaak eens':m.r>=.1?'Soms eens':'Tegenpolen';
+/* Smaakprofiel: alleen bieren van dezelfde avond worden met elkaar vergeleken.
+   Scores tussen edities verschillen ook omdat het aanbod verschilt, dus die tellen niet. */
+const CMP=['zoeter','bitterder','zuurder','fruitiger','kruidiger','moutiger'];
+function solve(A,b){
+  const n=b.length,M2=A.map((r,i)=>r.concat([b[i]]));
+  for(let c=0;c<n;c++){
+    let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M2[r][c])>Math.abs(M2[p][c]))p=r;
+    [M2[c],M2[p]]=[M2[p],M2[c]];const v=M2[c][c];if(Math.abs(v)<1e-12)return null;
+    for(let r=0;r<n;r++){if(r===c)continue;const f=M2[r][c]/v;if(f)for(let k=c;k<=n;k++)M2[r][k]-=f*M2[c][k]}
+  }
+  return M2.map((r,i)=>r[n]/r[i]);
+}
+function axisModel(G){
+  /* Per smaak: vergelijk bieren van dezelfde avond die op de andere smaken op elkaar lijken.
+     Verschillen ze vooral in die ene smaak en in score, dan zegt dat veel over die smaak. */
+  const K=AX.length,pairs=[],beers=new Set();
+  Object.keys(G).forEach(e=>{
+    const g=G[e].filter(o=>M.bm[o.b].ax);
+    for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){
+      const x=M.bm[g[i].b],y=M.bm[g[j].b];if(x.id===y.id)continue;
+      const dx=x.ax.map((v,k)=>v-y.ax[k]),d2=dx.reduce((s,v)=>s+v*v,0);if(!d2)continue;
+      pairs.push({e,a:g[i],b:g[j],dx,d2,dy:g[i].s-g[j].s,same:x.fam&&x.fam===y.fam});
+    }
+  });
+  const b=[],t=[],ev=[],nk=[];
+  for(let k=0;k<K;k++){
+    let sxy=0,sxx=0;const use=[];
+    pairs.forEach(q=>{const dk=q.dx[k];if(!dk)return;const other=q.d2-dk*dk;const wc=Math.exp(-other/2)*(q.same?1.5:1),w=wc+.1*(q.same?1.5:1);sxy+=w*dk*q.dy;sxx+=w*dk*dk;use.push([q,w,wc,other])});
+    const bk=sxx?sxy/(sxx+3):0;
+    let v=0;const bs=new Set();use.forEach(([q,w])=>{const r=q.dy-bk*q.dx[k];v+=(w*q.dx[k]*r)**2;bs.add(q.a.b);bs.add(q.b.b)});
+    const se=sxx?Math.sqrt(v)/(sxx+3)*Math.sqrt(Math.max(1,use.length/Math.max(1,bs.size))):9;
+    b.push(bk);t.push(se?bk/se:0);nk.push(use.length);
+    let best=null,bsc=0;
+    use.forEach(([q,w,wc,other])=>{const dk=q.dx[k];if(Math.abs(dk)<1||other>=dk*dk||Math.abs(q.dy)<1||Math.sign(q.dy)*Math.sign(dk)!==Math.sign(bk))return;const sc=wc*Math.abs(dk)*Math.min(Math.abs(q.dy),4);if(sc>bsc){bsc=sc;best=q}});
+    ev.push(best&&Math.abs(bk)>=.2?{e:best.e,hi:best.dx[k]>0?best.a:best.b,lo:best.dx[k]>0?best.b:best.a}:null);
+  }
+  const nb=new Set();Object.values(G).forEach(g=>g.forEach(o=>{if(M.bm[o.b].ax)nb.add(o.b)}));
+  return {b,t,ev,n:pairs.length,nk,nb:nb.size};
+}
 function profile(p){
   if(M.pc[p])return M.pc[p];
   const P=M.pb[p]||{},ids=Object.keys(P),m=ids.length?M.pm[p]:null;
+  const G={};M.obs.forEach(o=>{if(o.p===p)(G[o.ev]=G[o.ev]||[]).push(o)});
+  Object.keys(G).forEach(e=>{if(G[e].length<3)delete G[e]});
+  const cl={};Object.keys(G).forEach(e=>{const mu=mean(G[e].map(o=>o.s));G[e].forEach(o=>(cl[o.b]=cl[o.b]||[]).push(o.s-mu))});
+  const c={};Object.keys(cl).forEach(b=>c[b]=mean(cl[b]));
+  const cd=id=>c[id]!=null?c[id]:P[id]-m;
   const fam={};
-  ids.forEach(id=>{const f=M.bm[id].fam;if(f)(fam[f]=fam[f]||[]).push(P[id])});
-  const fs=Object.keys(fam).map(f=>({f,n:fam[f].length,avg:mean(fam[f]),d:mean(fam[f])-m})).sort((a,b)=>b.avg-a.avg);
+  ids.forEach(id=>{const f=M.bm[id].fam;if(f)(fam[f]=fam[f]||[]).push(id)});
+  const fs=Object.keys(fam).map(f=>({f,n:fam[f].length,avg:mean(fam[f].map(id=>P[id])),d:mean(fam[f].map(cd))})).sort((a,b)=>b.d-a.d);
+  const X=ids.length?axisModel(G):{b:AX.map(()=>0),t:AX.map(()=>0),ev:AX.map(()=>null),n:0,nb:0};
   const wi=ids.filter(id=>M.bm[id].ax);
-  const ax=AX.map((_,k)=>wi.length>=6?pear(wi.map(id=>P[id]),wi.map(id=>M.bm[id].ax[k])):null);
+  const axm=AX.map((_,k)=>wi.length?mean(wi.map(id=>M.bm[id].ax[k])):2);
   const top=fs.filter(x=>x.n>=2)[0]||null;
-  return M.pc[p]={n:ids.length,m,fs,ax,top,fd:Object.fromEntries(fs.filter(x=>x.n>=2).map(x=>[x.f,x.d]))};
+  return M.pc[p]={n:ids.length,m,fs,X,ax:X.b,axm,c,cd,top,fd:Object.fromEntries(fs.filter(x=>x.n>=2).map(x=>[x.f,x.d]))};
+}
+function taste(pr,b){
+  /* verwachte afwijking van je gemiddelde op basis van smaak en stijl */
+  if(!b.ax)return pr.fd[b.fam]||0;
+  let s=0;pr.ax.forEach((v,k)=>{s+=v*(b.ax[k]-pr.axm[k])});
+  s=Math.max(-3,Math.min(3,s));
+  return .6*s+.4*(b.fam&&pr.fd[b.fam]!=null?pr.fd[b.fam]:0);
 }
 function predict(p,b){
   const pr=profile(p);if(pr.m==null)return null;
   let w=0,v=0;
   M.people.forEach(q=>{if(q===p||!M.pb[q]||!(b.id in M.pb[q]))return;const mt=match(p,q);if(mt.r!=null&&mt.r>.2){w+=mt.r;v+=mt.r*(M.pb[q][b.id]-M.pm[q])}});
-  const c=b.fam&&pr.fd[b.fam]!=null?pr.fd[b.fam]:0;
-  const x=pr.m+(w>0?.6*(v/w)+.4*c:c);
+  const c=taste(pr,b);
+  const x=pr.m+(w>0?.5*(v/w)+.5*c:c);
   return Math.max(0,Math.min(10,x));
 }
 function recScore(p,r){
-  const pr=profile(p);let s=pr.m+(pr.fd[r.fam]||0)*.7;
-  pr.ax.forEach((a,k)=>{if(a!=null)s+=a*(r.ax[k]-2)*.25});
-  return s;
+  const pr=profile(p);return pr.m+taste(pr,r);
 }
 function recWhy(p,r){
   const pr=profile(p);let best=null;
-  pr.ax.forEach((a,k)=>{if(a!=null&&a>.2&&r.ax[k]>=3&&(!best||a>best.a))best={a,k}});
-  if(pr.fd[r.fam]>0.3)return 'Je scoort '+FAM[r.fam].n.toLowerCase()+' hoger dan je gemiddelde.';
+  pr.ax.forEach((a,k)=>{if(a>.25&&pr.X.t[k]>=1.8&&pr.X.nb>=8&&r.ax[k]>=3&&(!best||a>best.a))best={a,k}});
+  if(pr.fd[r.fam]>0.3)return 'Je scoort '+FAM[r.fam].n.toLowerCase()+' hoger dan de andere bieren van dezelfde avond.';
   if(best)return 'Past bij je voorkeur voor '+AX[best.k].toLowerCase()+'.';
   return 'Een klassieker om je profiel aan te scherpen.';
 }
@@ -370,39 +424,44 @@ function vIk(){
 function vSmaak(){
   const pr=profile(S.me);
   if(pr.n<3)return `<h1>Smaakprofiel</h1><div class="panel empty">Scoor minstens drie bieren om je smaakprofiel te zien.</div>`;
-  const t=pr.top||pr.fs[0];
-  const axs=pr.ax.map((a,k)=>({a,k})).filter(x=>x.a!=null);
-  const lo=axs.slice().sort((a,b)=>a.a-b.a)[0],hi=axs.slice().sort((a,b)=>b.a-a.a)[0];
-  let line='';if(hi&&hi.a>.15)line+=`Hoe ${AX[hi.k].toLowerCase()}er, hoe hoger je score. `;if(lo&&lo.a<-.15)line+=`${AX[lo.k]} trekt je score omlaag.`;
-  let h=`<div class="hero"><span class="eyebrow">Jouw smaakprofiel</span><h1>${esc(FAM[t.f].a)}</h1><p>${esc(FAM[t.f].n)} krijgt van jou gemiddeld ${fmt(t.avg)}, dat is ${fmt(Math.abs(t.d))} ${t.d>=0?'boven':'onder'} je gemiddelde. ${esc(line)}</p></div>`;
-  const P=M.pb[S.me],ids=Object.keys(P),wi=ids.filter(id=>M.bm[id].ax);
-  const grp=(key)=>{const o={};ids.forEach(id=>[].concat(key(M.bm[id])||[]).forEach(k=>(o[k]=o[k]||[]).push(id)));return Object.keys(o).map(n=>({n,ids:o[n],c:o[n].length,a:mean(o[n].map(id=>P[id])),d:mean(o[n].map(id=>P[id]))-pr.m}))};
-  const subs=grp(b=>b.sub),s2=subs.filter(x=>x.c>=2).sort((a,b)=>b.a-a.a);
-  const fav=s2[0]||{n:FAM[t.f].n,a:t.avg,ids:ids.filter(id=>M.bm[id].fam===t.f)},low=s2.length>1?s2[s2.length-1]:null;
+  const t=pr.top||pr.fs[0],X=pr.X;
+  const dl=d=>(d>=0?'+':'-')+fmt(Math.abs(d));
+  const axs=AX.map((n,k)=>({n,k,b:X.b[k],t:X.t[k],ev:X.ev[k]}));
+  const sure=x=>X.nb>=8&&Math.abs(x.b)>=.25&&Math.abs(x.t)>=1.8;
+  const pos=axs.filter(x=>x.b>0&&sure(x)).sort((a,b)=>b.b-a.b),neg=axs.filter(x=>x.b<0&&sure(x)).sort((a,b)=>a.b-b.b);
+  let line='';if(pos[0])line+=`Hoe ${CMP[pos[0].k]}, hoe hoger je score. `;if(neg[0])line+=`Hoe ${CMP[neg[0].k]}, hoe lager.`;
+  let h=`<div class="hero"><span class="eyebrow">Jouw smaakprofiel</span><h1>${esc(FAM[t.f].a)}</h1><p>${esc(FAM[t.f].n)} krijgt van jou gemiddeld ${fmt(t.avg)}. Op dezelfde avond scoor je die stijl ${fmt(Math.abs(t.d))} ${t.d>=0?'hoger':'lager'} dan je andere bieren. ${esc(line)}</p></div>`;
+  const P=M.pb[S.me],ids=Object.keys(P);
+  const grp=(key)=>{const o={};ids.forEach(id=>[].concat(key(M.bm[id])||[]).forEach(k=>(o[k]=o[k]||[]).push(id)));return Object.keys(o).map(n=>({n,ids:o[n],c:o[n].length,a:mean(o[n].map(id=>P[id])),d:mean(o[n].map(pr.cd))}))};
+  const subs=grp(b=>b.sub),s2=subs.filter(x=>x.c>=2).sort((a,b)=>b.d-a.d);
+  const fav=s2[0]||{n:FAM[t.f].n,a:t.avg,d:t.d,ids:ids.filter(id=>M.bm[id].fam===t.f)},low=s2.length>1?s2[s2.length-1]:null;
   const ex=x=>x.ids.slice().sort((a,b)=>P[b]-P[a]).slice(0,2).map(id=>M.bm[id].name).join(', ');
-  const axv=AX.map((n,k)=>{const l=wi.filter(id=>M.bm[id].ax[k]>=3).map(id=>P[id]);return l.length>=2?{n,c:l.length,a:mean(l),d:mean(l)-pr.m}:null}).filter(Boolean).sort((a,b)=>b.a-a.a);
   const tl=grp(b=>b.tags).filter(x=>x.c>=2).sort((a,b)=>b.d-a.d);
-  const pos=axv.filter(x=>x.d>.25),neg=axv.filter(x=>x.d<-.25).reverse(),tf=tl.filter(x=>x.d>=.5),tn=tl.filter(x=>x.d<=-.5).reverse();
+  const tf=tl.filter(x=>x.d>=.5),tn=tl.filter(x=>x.d<=-.5).reverse();
   h+=`<h2>In het kort</h2><div class="two">
-  <div class="aw"><span class="pill">Favoriete type</span><b>${esc(fav.n)}</b><span class="d">gemiddeld ${fmt(fav.a)} · ${esc(ex(fav))}</span></div>
-  ${low?`<div class="aw"><span class="pill g">Minst favoriet</span><b>${esc(low.n)}</b><span class="d">gemiddeld ${fmt(low.a)} · ${esc(ex(low))}</span></div>`:''}
-  <div class="aw"><span class="pill">Smaak die scoort</span><b>${pos.length?esc(cap1(names(pos.slice(0,2).map(x=>x.n)))):'Geen uitgesproken voorkeur'}</b><span class="d">${pos.length?'uitgesproken '+pos[0].n.toLowerCase()+' krijgt van jou '+fmt(pos[0].a):'je scoort alle smaken ongeveer gelijk'}</span></div>
-  <div class="aw"><span class="pill g">Liever niet</span><b>${neg.length?esc(cap1(names(neg.slice(0,2).map(x=>x.n)))):'Niets uitgesproken'}</b><span class="d">${neg.length?'uitgesproken '+neg[0].n.toLowerCase()+' krijgt van jou '+fmt(neg[0].a):'geen smaak trekt je score duidelijk omlaag'}</span></div>
+  <div class="aw"><span class="pill">Favoriete type</span><b>${esc(fav.n)}</b><span class="d">gemiddeld ${fmt(fav.a)}, ${dl(fav.d)} op de avond · ${esc(ex(fav))}</span></div>
+  ${low?`<div class="aw"><span class="pill g">Minst favoriet</span><b>${esc(low.n)}</b><span class="d">gemiddeld ${fmt(low.a)}, ${dl(low.d)} op de avond · ${esc(ex(low))}</span></div>`:''}
+  <div class="aw"><span class="pill">Smaak die scoort</span><b>${pos.length?esc(cap1(names(pos.slice(0,2).map(x=>x.n)))):'Geen uitgesproken voorkeur'}</b><span class="d">${pos.length?dl(pos[0].b)+' per bolletje '+pos[0].n.toLowerCase():'geen smaak trekt je score duidelijk omhoog'}</span></div>
+  <div class="aw"><span class="pill g">Liever niet</span><b>${neg.length?esc(cap1(names(neg.slice(0,2).map(x=>x.n)))):'Niets uitgesproken'}</b><span class="d">${neg.length?dl(neg[0].b)+' per bolletje '+neg[0].n.toLowerCase():'geen smaak trekt je score duidelijk omlaag'}</span></div>
   ${tf.length?`<div class="aw"><span class="pill">Fan van</span><b>${esc(cap1(names(tf.slice(0,3).map(x=>x.n))))}</b><span class="d">smaaknoten die je hoger scoort</span></div>`:''}
   ${tn.length?`<div class="aw"><span class="pill g">Minder fan van</span><b>${esc(cap1(names(tn.slice(0,3).map(x=>x.n))))}</b><span class="d">smaaknoten die je lager scoort</span></div>`:''}</div>`;
-  const dl=d=>(d>=0?'+':'-')+fmt(Math.abs(d));
-  if(tl.length)h+=`<h2>Smaaknoten</h2><p class="sub">Jouw gemiddelde voor bieren met deze smaaknoot, tegenover je eigen gemiddelde van ${fmt(pr.m)}. Tik op een noot voor de bieren.</p><div class="card">${tl.map(x=>`<button class="tr2" data-a="tag" data-id="${esc(x.n)}"><span class="n">${esc(cap1(x.n))}</span><span class="bar${x.d>=.5?' hi':''}"><i style="width:${x.a*10}%"></i></span><span class="v">${fmt(x.a)}</span><span class="d">${dl(x.d)} · ${x.c}x</span></button>`).join('')}</div>`;
-  if(axv.length)h+=`<h2>Smaken</h2><p class="sub">Jouw gemiddelde voor bieren die hier uitgesproken in zijn (3 bolletjes of meer).</p><div class="card">${axv.map(x=>`<div class="tr2"><span class="n">${x.n}</span><span class="bar${x.d>=.25?' hi':''}"><i style="width:${x.a*10}%"></i></span><span class="v">${fmt(x.a)}</span><span class="d">${dl(x.d)} · ${x.c}x</span></div>`).join('')}</div>`;
-  const subRows=f=>{const l=subs.filter(x=>M.bm[x.ids[0]].fam===f).sort((a,b)=>b.a-a.a);return l.length>1?l.map(x=>`<div class="sb"><b>${esc(x.n)}</b><span>${fmt(x.a)} · ${x.c} ${x.c===1?'bier':'bieren'}</span></div>`).join(''):''};
-  h+=`<h2>Stijlen</h2><div class="card">${pr.fs.map(x=>`<div class="fam"><div class="h"><b>${esc(FAM[x.f].n)}</b><span>${fmt(x.avg)} · groep ${fmt(M.gf[x.f])} · ${x.n} ${x.n===1?'bier':'bieren'}</span></div><div class="bar${x===t?' hi':''}"><i style="width:${x.avg*10}%"></i></div>${subRows(x.f)}<p>${esc(FAM[x.f].t)}</p></div>`).join('')}</div>`;
+  const evTxt=x=>{const e=x.ev;if(!e)return '';const A=M.bm[e.hi.b],B=M.bm[e.lo.b],n=x.n.toLowerCase();
+    return ` Bijvoorbeeld op ${esc(evLabel(e.e))}: ${esc(A.name)} (${n} ${A.ax[x.k]}) kreeg ${fmt(e.hi.s)}, ${esc(B.name)} (${n} ${B.ax[x.k]}) kreeg ${fmt(e.lo.s)}.`};
+  const lab=x=>sure(x)?(x.b>0?(x.b>=.6?'Duidelijke voorkeur.':'Lichte voorkeur.'):(x.b<=-.6?'Duidelijk liever niet.':'Liever iets minder.')):Math.abs(x.b)>=.25?(X.nb<8?'Een vermoeden, scoor meer bieren om zeker te zijn.':'Een vermoeden, nog te weinig vergelijkbare bieren.'):'Maakt voor jou weinig uit.';
+  h+=`<h2>Smaken</h2><p class="sub">Hoeveel punten je score stijgt of daalt per bolletje meer van een smaak. Alleen bieren van dezelfde avond worden met elkaar vergeleken. Lijken twee bieren op elkaar op één smaak na, dan weegt hun scoreverschil het zwaarst.</p>
+  <div class="card">${axs.slice().sort((a,b)=>b.b-a.b).map(x=>{const w=Math.min(50,Math.abs(x.b)*70);return `<div class="ax1"><div class="dv"><span class="n">${x.n}</span><span class="tr"><u></u><i style="${x.b>=0?'left:50%':'right:50%'};width:${w}%;background:${x.b>=0?'var(--orange)':'var(--brown)'};opacity:${sure(x)?1:.4}"></i></span><span class="w">${dl(x.b)}</span></div><p class="axw">${lab(x)}${sure(x)?evTxt(x):''}</p></div>`}).join('')}</div>`;
+  if(tl.length)h+=`<h2>Smaaknoten</h2><p class="sub">Je gemiddelde voor bieren met deze smaaknoot, en hoeveel hoger of lager je ze scoort dan de andere bieren van dezelfde avond. Tik op een noot voor de bieren.</p><div class="card">${tl.map(x=>`<button class="tr2" data-a="tag" data-id="${esc(x.n)}"><span class="n">${esc(cap1(x.n))}</span><span class="bar${x.d>=.5?' hi':''}"><i style="width:${x.a*10}%"></i></span><span class="v">${fmt(x.a)}</span><span class="d">${dl(x.d)} · ${x.c}x</span></button>`).join('')}</div>`;
+  const subRows=f=>{const l=subs.filter(x=>M.bm[x.ids[0]].fam===f).sort((a,b)=>b.d-a.d);return l.length>1?l.map(x=>`<div class="sb"><b>${esc(x.n)}</b><span>${fmt(x.a)} · ${dl(x.d)} · ${x.c} ${x.c===1?'bier':'bieren'}</span></div>`).join(''):''};
+  h+=`<h2>Stijlen</h2><p class="sub">Gesorteerd op hoe je een stijl scoort tegenover de andere bieren van dezelfde avond.</p><div class="card">${pr.fs.map(x=>`<div class="fam"><div class="h"><b>${esc(FAM[x.f].n)}</b><span>${fmt(x.avg)} · ${dl(x.d)} op de avond · groep ${fmt(M.gf[x.f])} · ${x.n} ${x.n===1?'bier':'bieren'}</span></div><div class="bar${x===t?' hi':''}"><i style="width:${x.avg*10}%"></i></div>${subRows(x.f)}<p>${esc(FAM[x.f].t)}</p></div>`).join('')}</div>`;
   const un=M.beers.filter(b=>!(M.pb[S.me]&&b.id in M.pb[S.me])&&b.fam&&M.avg[b.id]!=null).map(b=>({b,s:predict(S.me,b)})).sort((a,b)=>b.s-a.s).slice(0,3);
   if(un.length)h+=`<h2>Gemist op de tastings</h2><p class="sub">Geproefd door de groep, nog niet door jou.</p><div class="list">${un.map(x=>beerRow(x.b,{score:x.s,lab:'verwacht'})).join('')}</div>`;
   const tasted=new Set(Object.keys(M.pb[S.me]||{}).map(id=>M.bm[id].name.toLowerCase()));
   let rc=D.recs.filter(r=>!tasted.has(r.name.toLowerCase())).map(r=>({r,s:recScore(S.me,r)})).sort((a,b)=>b.s-a.s);
   const few=new Set(Object.keys(FAM).filter(f=>f!=='NA'&&!(pr.fs.find(x=>x.f===f&&x.n>=2))));
   const wide=rc.filter(x=>few.has(x.r.fam)).slice(0,3),rcN=rc.length;{const cap=S.more?6:3,cnt={},o=[];for(const x of rc){cnt[x.r.fam]=(cnt[x.r.fam]||0)+1;if(cnt[x.r.fam]<=cap)o.push(x);if(o.length>=(S.more?24:8))break}rc=o}
-  h+=`<h2>Nieuw om te proberen</h2><p class="sub">Gekozen op jouw stijlen en smaken, uit ${D.recs.length} Belgische klassiekers. Hoogstens drie per stijl.</p><div class="list">${rc.map(x=>`<div class="row">${glass({TRI:'tulp',ZWA:'kelk',ZUR:'fluit',FRU:'fluit',AMB:'kelk'}[x.r.fam]||'pint',{TRI:'#E9A21B',ZWA:'#4A2412',ZUR:'#E9A21B',FRU:'#A8243A',HOP:'#F2C55C',BLO:'#F4D675',AMB:'#C4661A'}[x.r.fam],48)}<span class="t"><b style="white-space:normal">${esc(x.r.name)}${x.r.trap?' <span class="pill d" style="font-size:10px;padding:2px 8px;display:inline-block">Trappist</span>':''}</b><span style="white-space:normal">${esc(x.r.why)}</span><span style="margin-top:5px"><span class="pill g" style="display:inline-block;font-size:11px;padding:3px 9px">${esc(FAM[x.r.fam].n)}</span></span></span></div>`).join('')}</div>${rcN>8?`<div style="margin-top:10px"><button class="btn s" data-a="more">${S.more?'Toon minder':'Toon meer aanraders'}</button></div>`:''}`;
-  if(wide.length)h+=`<h2>Verbreed je smaak</h2><p class="sub">Stijlen die je nog amper proefde.</p><div class="list">${wide.map(x=>`<div class="row">${glass({TRI:'tulp',ZWA:'kelk',ZUR:'fluit',FRU:'fluit',AMB:'kelk'}[x.r.fam]||'pint',{TRI:'#E9A21B',ZWA:'#4A2412',ZUR:'#E9A21B',FRU:'#A8243A',HOP:'#F2C55C',BLO:'#F4D675',AMB:'#C4661A'}[x.r.fam],48)}<span class="t"><b style="white-space:normal">${esc(x.r.name)}${x.r.trap?' <span class="pill d" style="font-size:10px;padding:2px 8px;display:inline-block">Trappist</span>':''}</b><span style="white-space:normal">${esc(x.r.why)}</span><span style="margin-top:5px"><span class="pill g" style="display:inline-block;font-size:11px;padding:3px 9px">${esc(FAM[x.r.fam].n)}</span></span></span></div>`).join('')}</div>`;
+  const recRow=x=>`<div class="row">${glass({TRI:'tulp',ZWA:'kelk',ZUR:'fluit',FRU:'fluit',AMB:'kelk'}[x.r.fam]||'pint',{TRI:'#E9A21B',ZWA:'#4A2412',ZUR:'#E9A21B',FRU:'#A8243A',HOP:'#F2C55C',BLO:'#F4D675',AMB:'#C4661A'}[x.r.fam],48)}<span class="t"><b style="white-space:normal">${esc(x.r.name)}${x.r.trap?' <span class="pill d" style="font-size:10px;padding:2px 8px;display:inline-block">Trappist</span>':''}</b><span style="white-space:normal">${esc(x.r.why)}</span><span style="margin-top:5px"><span class="pill g" style="display:inline-block;font-size:11px;padding:3px 9px">${esc(FAM[x.r.fam].n)}</span></span></span></div>`;
+  h+=`<h2>Nieuw om te proberen</h2><p class="sub">Gekozen op jouw stijlen en smaken, uit ${D.recs.length} Belgische klassiekers. Hoogstens drie per stijl.</p><div class="list">${rc.map(recRow).join('')}</div>${rcN>8?`<div style="margin-top:10px"><button class="btn s" data-a="more">${S.more?'Toon minder':'Toon meer aanraders'}</button></div>`:''}`;
+  if(wide.length)h+=`<h2>Verbreed je smaak</h2><p class="sub">Stijlen die je nog amper proefde.</p><div class="list">${wide.map(recRow).join('')}</div>`;
   return h;
 }
 function vMatches(){
