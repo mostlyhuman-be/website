@@ -213,7 +213,7 @@ let db=null,canWrite=false;
 const shared={beers:{},ratings:{},people:{}};
 const local=lsGet('bm_local',null)||{beers:{},ratings:{},people:{}};
 const fixName=n=>n==='Marilyne'?'Maryline':n;
-const S={me:fixName(lsGet('bm_me',null)),tab:'start',filter:'all',sort:'avg',q:'',sheet:null};
+const S={me:fixName(lsGet('bm_me',null)),tab:'start',filter:'all',sort:'mine',q:'',sheet:null};
 async function initDb(){
   try{
     if(!window.claude||!window.claude.use)return;
@@ -446,12 +446,12 @@ function blist(){
   const my=M.pb[S.me]||{};
   const key=S.sort==='fair'?M.fair:M.avg;
   l.sort(S.sort==='name'?(a,b)=>a.name.localeCompare(b.name):S.sort==='mine'?(a,b)=>(my[b.id]??-1)-(my[a.id]??-1):(a,b)=>(key[b.id]??-1)-(key[a.id]??-1));
-  return `<p class="sub" style="font-size:13px;margin:0 0 10px">${l.length} ${l.length===1?'bier':'bieren'}${S.sort==='fair'?'. De gecorrigeerde score houdt rekening met strenge en gulle scoorders: elke score telt tegenover iemands eigen gemiddelde en spreiding.':''}</p><div class="list">${l.map((b,i)=>beerRow(b,S.sort==='fair'?{fair:1,rank:i+1}:{})).join('')||'<div class="panel empty">Geen bieren gevonden.</div>'}</div>`;
+  return `<p class="sub" style="font-size:13px;margin:0 0 10px">${l.length} ${l.length===1?'bier':'bieren'}${S.sort==='fair'?'. De gecorrigeerde score houdt rekening met strenge en gulle scoorders: elke score telt tegenover iemands eigen gemiddelde en spreiding.':''}</p><div class="list">${l.map((b,i)=>beerRow(b,S.sort==='fair'?{fair:1,rank:i+1}:S.sort==='mine'&&my[b.id]!=null?{rank:i+1}:{})).join('')||'<div class="panel empty">Geen bieren gevonden.</div>'}</div>`;
 }
 function vBieren(){
   const f=S.filter;
   const ch=[['all','Alles']].concat(D.events.map(e=>[e.id,e.id]),[['x','Toegevoegd']]);
-  const so=[['avg','Groepsscore'],['fair','Gecorrigeerd'],['mine','Mijn score'],['name','Naam']];
+  const so=[['mine','Mijn score'],['avg','Groepsscore'],['fair','Gecorrigeerd'],['name','Naam']];
   return `<h1>Bieren</h1><p class="sub">Tik op een bier voor alle scores.</p>
   <div class="srch"><input type="text" id="q" placeholder="Zoek bier, brouwerij of smaak" value="${esc(S.q)}" autocomplete="off"></div>
   <div class="chips">${ch.map(c=>`<button class="chip${f===c[0]?' on':''}" data-a="filter" data-id="${c[0]}">${c[1]}</button>`).join('')}</div>
