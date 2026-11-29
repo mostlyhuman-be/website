@@ -407,7 +407,7 @@ function beerRow(b,opt){
   opt=opt||{};const mine=S.me&&M.pb[S.me]?M.pb[S.me][b.id]:null,a=M.avg[b.id];
   const sub=[b.brew,b.style].filter(Boolean).join(' · ')||'Nog niet thuisgebracht';
   let sc='';
-  if(opt.fair&&a!=null)sc=`<span class="sc mine"><b>${fmt2(M.fair[b.id])}</b><span>eerlijk</span></span><span class="sc"><b>${fmt2(a)}</b><span>groep</span></span>`;
+  if(opt.fair&&a!=null)sc=`<span class="sc mine"><b>${fmt2(M.fair[b.id])}</b><span>gecorr.</span></span><span class="sc"><b>${fmt2(a)}</b><span>groep</span></span>`;
   else if(opt.score!=null)sc=`<span class="sc mine"><b>${fmt(opt.score)}</b><span>${esc(opt.lab||'')}</span></span>`;
   else sc=(mine!=null?`<span class="sc mine"><b>${fmt(mine)}</b><span>jij</span></span>`:'')+(a!=null?`<span class="sc"><b>${fmt2(a)}</b><span>groep</span></span>`:`<span class="sc"><b>·</b><span>geen score</span></span>`);
   return `<button class="row" data-a="beer" data-id="${esc(b.id)}">${opt.rank?`<span class="rank">${opt.rank}</span>`:''}${glass(b.glass,b.c,48)}<span class="t"><b>${esc(b.name)}</b><span>${esc(sub)}</span></span>${sc}</button>`;
@@ -446,12 +446,12 @@ function blist(){
   const my=M.pb[S.me]||{};
   const key=S.sort==='fair'?M.fair:M.avg;
   l.sort(S.sort==='name'?(a,b)=>a.name.localeCompare(b.name):S.sort==='mine'?(a,b)=>(my[b.id]??-1)-(my[a.id]??-1):(a,b)=>(key[b.id]??-1)-(key[a.id]??-1));
-  return `<p class="sub" style="font-size:13px;margin:0 0 10px">${l.length} ${l.length===1?'bier':'bieren'}${S.sort==='fair'?'. De eerlijke score corrigeert voor strenge en gulle scoorders: elke score telt tegenover iemands eigen gemiddelde en spreiding.':''}</p><div class="list">${l.map((b,i)=>beerRow(b,S.sort==='fair'?{fair:1,rank:i+1}:{})).join('')||'<div class="panel empty">Geen bieren gevonden.</div>'}</div>`;
+  return `<p class="sub" style="font-size:13px;margin:0 0 10px">${l.length} ${l.length===1?'bier':'bieren'}${S.sort==='fair'?'. De gecorrigeerde score houdt rekening met strenge en gulle scoorders: elke score telt tegenover iemands eigen gemiddelde en spreiding.':''}</p><div class="list">${l.map((b,i)=>beerRow(b,S.sort==='fair'?{fair:1,rank:i+1}:{})).join('')||'<div class="panel empty">Geen bieren gevonden.</div>'}</div>`;
 }
 function vBieren(){
   const f=S.filter;
   const ch=[['all','Alles']].concat(D.events.map(e=>[e.id,e.id]),[['x','Toegevoegd']]);
-  const so=[['avg','Groepsscore'],['fair','Eerlijke score'],['mine','Mijn score'],['name','Naam']];
+  const so=[['avg','Groepsscore'],['fair','Gecorrigeerd'],['mine','Mijn score'],['name','Naam']];
   return `<h1>Bieren</h1><p class="sub">Tik op een bier voor alle scores.</p>
   <div class="srch"><input type="text" id="q" placeholder="Zoek bier, brouwerij of smaak" value="${esc(S.q)}" autocomplete="off"></div>
   <div class="chips">${ch.map(c=>`<button class="chip${f===c[0]?' on':''}" data-a="filter" data-id="${c[0]}">${c[1]}</button>`).join('')}</div>
@@ -606,7 +606,7 @@ function shBeer(id){
   if(b.q)h+=`<div class="note w">Te bevestigen: ${esc(b.q)}</div>`;
   if(b.ax)h+=`<h2>Smaakprofiel</h2><div class="card axg">${AX.map((n,k)=>`<div><span>${n}</span><span class="dots">${[1,2,3,4,5].map(i=>`<i class="${i<=b.ax[k]?'on':''}"></i>`).join('')}</span></div>`).join('')}</div>${b.tags&&b.tags.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${b.tags.map(t=>`<button class="pill" data-a="tag" data-id="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}${b.x?'':`<p class="sub" style="font-size:12px;margin:8px 2px 0">${b.src?'Bron: '+esc(b.src)+'. Smaakpunten en smaaknoten zijn afgeleid uit de beschrijving.':'Smaakpunten en smaaknoten zijn een inschatting op basis van de stijl.'}</p>`}`;
   h+=`<h2>Scores</h2>`;
-  if(l.length)h+=`<div class="two" style="margin-bottom:10px"><div class="mini"><b>${fmt2(M.avg[id])}</b><span>groepsscore, ${l.length} ${l.length===1?'score':'scores'}</span></div><div class="mini"><b>${fmt2(M.fair[id])}</b><span>eerlijke score${b.ut?', Untappd '+fmt(b.ut*2)+' op 10':''}</span></div></div>`;
+  if(l.length)h+=`<div class="two" style="margin-bottom:10px"><div class="mini"><b>${fmt2(M.avg[id])}</b><span>groepsscore, ${l.length} ${l.length===1?'score':'scores'}</span></div><div class="mini"><b>${fmt2(M.fair[id])}</b><span>gecorrigeerde score${b.ut?', Untappd '+fmt(b.ut*2)+' op 10':''}</span></div></div>`;
   if(!l.length)h+=`<div class="panel empty">Nog geen scores voor dit bier.</div>`;
   const evs=[...new Set(l.map(o=>o.ev))];
   evs.forEach(e=>{const g=l.filter(o=>o.ev===e).sort((a,b)=>b.s-a.s);
@@ -658,7 +658,7 @@ function shRecap(ev){
   if(mine){const ids=Object.keys(mine),top=srt(ids,(a,b)=>mine[b]-mine[a])[0],odd=srt(ids,(a,b)=>Math.abs(mine[b]-R.ba[b])-Math.abs(mine[a]-R.ba[a]))[0],d=mine[odd]-R.ba[odd];
     h+=`<h2>Jouw avond</h2><div class="list">${beerRow(M.bm[top],{score:mine[top],lab:'jouw favoriet'})}${odd!==top?beerRow(M.bm[odd],{score:mine[odd],lab:(d>0?'+':'-')+fmt(Math.abs(d))+' vs groep'}):''}</div>`}
   const byFair=srt(R.B,(a,b)=>M.fair[b.b]-M.fair[a.b]);
-  h+=`<h2>Ranglijst</h2><p class="sub" style="font-size:13px">Gesorteerd op eerlijke score, gecorrigeerd voor strenge en gulle scoorders.</p><div class="list">${byFair.map((x,i)=>beerRow(M.bm[x.b],{fair:1,rank:i+1})).join('')}</div>`;
+  h+=`<h2>Ranglijst</h2><p class="sub" style="font-size:13px">Gesorteerd op gecorrigeerde score, die rekening houdt met strenge en gulle scoorders.</p><div class="list">${byFair.map((x,i)=>beerRow(M.bm[x.b],{fair:1,rank:i+1})).join('')}</div>`;
   return h;
 }
 function shAdd(){
